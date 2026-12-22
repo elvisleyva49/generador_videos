@@ -1,0 +1,32 @@
+{
+  "id": "Gravedad5Segundos",
+  "audioFile": "public/audio/Gravedad5Segundos.wav",
+  "voice": "Fenrir",
+  "style": "Natural, clear Latin-American Spanish narration, engaging conversational documentary tone, steady unhurried pace, crisp articulation, calm pauses between paragraphs.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "¿Qué pasaría si no hubiera gravedad por cinco segundos? Cinco segundos suenan inofensivos, pero bastan para cambiarlo todo."
+    },
+    {
+      "id": "liftoff",
+      "text": "Segundo uno: todo lo que no esté atornillado sale flotando. La Tierra sigue girando debajo de ti y el suelo se aleja rápido."
+    },
+    {
+      "id": "atmosphere",
+      "text": "Segundo dos y tres: la atmósfera ya no queda pegada al planeta. El aire escapa hacia el espacio, tus oídos estallan por la presión y los océanos se elevan."
+    },
+    {
+      "id": "body",
+      "text": "Segundo cuatro: sin peso, tu sangre deja de bajar y sube directo hacia tu cabeza. Tu corazón se desorienta y tu vista se nubla por la falta de oxígeno."
+    },
+    {
+      "id": "impact",
+      "text": "Segundo cinco: la gravedad vuelve de golpe. Todo lo que subió cae al mismo tiempo. Los edificios ceden, el agua vuelve en megatsunamis y el suelo tiembla."
+    },
+    {
+      "id": "balance",
+      "text": "Por suerte, esa fuerza invisible nunca descansa. Cada segundo que pisas firme, la gravedad sostiene tu mundo entero en su lugar."
+    }
+  ]
+}

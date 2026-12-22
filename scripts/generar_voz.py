@@ -1,12 +1,17 @@
-"""Genera la narración completa de VideoViralBase con Gemini TTS (voz Fenrir).
+"""Generador estándar de voz para composiciones de Remotion (Gemini TTS).
 
-Requiere `google-genai` y una clave de API en la variable de entorno
-GEMINI_API_KEY o en el archivo .env de esta carpeta (GEMINI_API_KEY=...).
-El resultado se guarda en public/voz.wav como PCM mono de 24 kHz y se rellena
-con silencio hasta un múltiplo exacto de 400 muestras (1 fotograma a 60 fps).
+Uso:
+    python scripts/generar_voz.py --video VideoViralBase
+
+Lee `src/videos/<video>/voice.json`, concatena las escenas con `<long pause>`,
+llama a Gemini TTS (`gemini-3.8-flash-tts`, voz `Fenrir` en estilo natural por defecto),
+extrae el PCM mono de 24 kHz limpiando chunks extra y rellena silencio hasta un
+múltiplo exacto de 400 muestras (1 fotograma a 60 fps).
 """
 
+import argparse
 import base64
+import json
 import os
 import pathlib
 import re
@@ -16,53 +21,36 @@ from io import BytesIO
 
 from google import genai
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODEL = "gemini-3.8-flash-tts"
-VOICE = "Fenrir"
+DEFAULT_VOICE = "Fenrir"
+DEFAULT_STYLE = (
+    "Natural Latin-American Spanish documentary narrator, neutral Mexican "
+    "accent, warm, clear and engaging, natural pacing."
+)
 SAMPLE_RATE = 24000
 FPS = 60
 SAMPLES_PER_FRAME = SAMPLE_RATE // FPS  # 400
-
-SCRIPT = (
-    "¿Qué pasaría si dejaras de dormir durante setenta y dos horas? "
-    "Tu cuerpo empieza a cobrar la factura. <long pause>\n\n"
-    "Primeras veinticuatro horas: tu cerebro está cansado, pero todavía puede "
-    "mantenerse en pie. El cortisol sube y aparece la niebla mental: tu atención "
-    "ya no es la misma. <long pause>\n\n"
-    "A las cuarenta y ocho horas, tu cuerpo empieza a desconectarse sin avisar. "
-    "Llegan los microsueños: tres segundos en los que tu cerebro se apaga. "
-    "Parpadeas y pierdes recuerdos que ni recuerdas. <long pause>\n\n"
-    "A las setenta y dos horas, la realidad empieza a romperse en tu cabeza. "
-    "Ves sombras que se mueven, oyes ruidos que no están. Tu cerebro confunde "
-    "lo real con lo imaginado. <long pause>\n\n"
-    "Pero el peligro no es solo mental. Tu corazón late acelerado y el cortisol "
-    "inunda cada rincón de tu sangre. El cuerpo cobra caro. <long pause>\n\n"
-    "Entonces, por fin, apagas la luz y duermes. Las ondas del sueño profundo "
-    "limpian tu cerebro. Mañana todo vuelve a empezar."
-)
-
-STYLE = (
-    "Spanish-language suspense documentary narration, intense and authoritative, "
-    "measured dramatic pace, crisp articulation, short weighty pauses between "
-    "paragraphs, building tension with every scene and landing calmly on the "
-    "final line."
-)
 
 
 def load_api_key() -> str:
     key = os.environ.get("GEMINI_API_KEY")
     if key:
         return key.strip()
-    env_path = pathlib.Path(__file__).with_name(".env")
-    match = re.search(r"^GEMINI_API_KEY=(.+)$", env_path.read_text(encoding="utf-8"), re.M)
-    if not match:
+    env_path = ROOT / ".env"
+    if not env_path.exists():
         raise SystemExit("Falta GEMINI_API_KEY (variable de entorno o .env)")
+    match = re.search(
+        r"^GEMINI_API_KEY=(.+)$", env_path.read_text(encoding="utf-8"), re.M
+    )
+    if not match:
+        raise SystemExit("Falta GEMINI_API_KEY en .env")
     return match.group(1).strip()
 
 
 def extract_pcm(wav_bytes: bytes) -> bytes:
     """Devuelve solo el bloque PCM del WAV (ignora chunks extra como C2PA)."""
     if wav_bytes[:4] != b"RIFF" or wav_bytes[8:12] != b"WAVE":
-        # Algunos modelos devuelven PCM crudo sin cabecera.
         return wav_bytes
     offset = 12
     fmt = None
@@ -79,7 +67,9 @@ def extract_pcm(wav_bytes: bytes) -> bytes:
     if data is None:
         raise ValueError("El WAV no contiene un chunk data")
     if fmt is not None and fmt != (1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16):
-        raise ValueError(f"Formato inesperado (se esperaba PCM mono 24 kHz 16 bits): {fmt}")
+        raise ValueError(
+            f"Formato inesperado (se esperaba PCM mono 24 kHz 16 bits): {fmt}"
+        )
     return data
 
 
@@ -101,6 +91,24 @@ def build_wav(pcm: bytes, pad_to_frames: bool = True) -> bytes:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Genera voz.wav para un proyecto Remotion.")
+    parser.add_argument("--video", required=True, help="Nombre de carpeta bajo src/videos/")
+    parser.add_argument("--style", help="Sobrescribe el estilo definido en voice.json")
+    parser.add_argument("--voice", help="Sobrescribe la voz definida en voice.json")
+    args = parser.parse_args()
+
+    config_path = ROOT / "src" / "videos" / args.video / "voice.json"
+    if not config_path.exists():
+        raise SystemExit(f"No existe {config_path}")
+
+    cfg = json.loads(config_path.read_text(encoding="utf-8"))
+    scenes = cfg["scenes"]
+    script = " <long pause>\n\n".join(scene["text"].strip() for scene in scenes)
+    voice = args.voice or cfg.get("voice") or DEFAULT_VOICE
+    style = args.style or cfg.get("style") or DEFAULT_STYLE
+    out_path = ROOT / cfg.get("audioFile", f"public/audio/{args.video}.wav")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
     client = genai.Client(
         api_key=load_api_key(),
         http_options={"api_version": "v1beta"},
@@ -113,27 +121,25 @@ def main() -> None:
                 "content": [
                     {
                         "type": "text",
-                        "text": SCRIPT,
-                        "annotations": [{"type": "speech_metadata", "style": STYLE}],
+                        "text": script,
+                        "annotations": [{"type": "speech_metadata", "style": style}],
                     }
                 ],
             }
         ],
         response_format={"type": "audio"},
-        generation_config={"speech_config": [{"voice": VOICE}]},
+        generation_config={"speech_config": [{"voice": voice}]},
     )
     raw = base64.b64decode(interaction.output_audio.data)
     wav = build_wav(extract_pcm(raw))
-
-    out_path = pathlib.Path(__file__).resolve().parent / "public" / "voz.wav"
     out_path.write_bytes(wav)
 
     data_bytes = len(wav) - 44
     samples = data_bytes // 2
     seconds = samples / SAMPLE_RATE
     print(
-        f"Audio guardado en {out_path} | {seconds:.3f} s | "
-        f"{samples // SAMPLES_PER_FRAME} frames a {FPS} fps"
+        f"Audio guardado en {out_path} | voz={voice} | "
+        f"{seconds:.3f} s | {samples // SAMPLES_PER_FRAME} frames a {FPS} fps"
     )
 
 

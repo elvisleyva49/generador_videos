@@ -1,9 +1,9 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {BackgroundScene} from '../components/BackgroundScene';
-import {Character} from '../components/Character';
-import {StatBadge} from '../components/StatBadge';
-import {clamp01, seeded, TAU} from '../lib/anim';
-import {SCENE_DURATIONS} from '../lib/timeline';
+import {BackgroundScene} from '../../../shared/BackgroundScene';
+import {Character} from '../../../shared/Character';
+import {StatBadge} from '../../../shared/StatBadge';
+import {clamp01, seeded, TAU} from '../../../shared/anim';
+import {SCENE_DURATIONS} from '../timeline';
 
 const SCENE_DURATION = SCENE_DURATIONS.physical;
 
@@ -30,15 +30,37 @@ export const Scene5Physical: React.FC = () => {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const bpm = Math.round(112 + progress * 48 + Math.sin(frame / 15) * 2);
-  const stressLevel = Math.round(interpolate(frame, [0, SCENE_DURATION], [64, 97], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}));
+  // Beats synced to narration (scene starts at global 2924):
+  // 0-154: "Pero el peligro no es solo mental." -> pan down from head to body
+  // 154-280: "Tu corazón late acelerado" -> heart reticle + pulse card activate
+  // 280-516: "y el cortisol inunda cada rincón de tu sangre." -> systemic particles & stress card surge
+  // 516-668: "El cuerpo cobra caro." -> systemic overload alert
+  const heartBeatOn = clamp01((frame - 140) / 36);
+  const cortisolFlood = clamp01((frame - 280) / 60);
+  const overloadBeat = clamp01((frame - 516) / 32);
+  const bpm = Math.round(
+    interpolate(frame, [0, 154, 420, SCENE_DURATION], [104, 114, 152, 164], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }) + Math.sin(frame / 15) * 2,
+  );
+  const stressLevel = Math.round(
+    interpolate(frame, [0, 280, 516, SCENE_DURATION], [58, 64, 92, 98], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  );
   const pulse = 0.5 + 0.5 * Math.sin(frame * (0.34 + progress * 0.14));
   const beatKick = Math.pow(pulse, 4);
-  const appear = interpolate(frame, [0, SCENE_DURATION], [0.16, 1], {
+  const appear = interpolate(frame, [260, SCENE_DURATION], [0.1, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   const activeParticles = appear * STRESS_PARTICLES.length;
+  const focusShiftY = interpolate(frame, [0, 154], [32, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   const ringSpeed = 1.9 + progress * 2.4;
   const ecgSpeed = 0.03 + progress * 0.022;
@@ -91,9 +113,11 @@ export const Scene5Physical: React.FC = () => {
               opacity: 0.4 + pulse * 0.6,
             }}
           />
-          ESCANEO CORPORAL TOTAL
+          {overloadBeat > 0.5 ? 'SOBRECARGA SISTÉMICA' : 'ESCANEO CORPORAL TOTAL'}
         </span>
-        <span style={{color: '#FCA5A5'}}>FASE 72 H</span>
+        <span style={{color: overloadBeat > 0.5 ? '#F87171' : '#FCA5A5'}}>
+          {overloadBeat > 0.5 ? 'ALERTA FÍSICA' : 'FASE 72 H'}
+        </span>
       </div>
 
       {/* Pulsing red heartbeat wash */}
@@ -114,6 +138,7 @@ export const Scene5Physical: React.FC = () => {
           position: 'absolute',
           inset: 0,
           scale: cameraScale,
+          translate: `0px ${focusShiftY}px`,
           zIndex: 6,
         }}
       >
@@ -200,12 +225,12 @@ export const Scene5Physical: React.FC = () => {
           <rect x="280" y={scanY} width="520" height="2.5" fill="url(#s5-scan-grad)" opacity="0.8" />
           <rect x="280" y={scanY - 42} width="520" height="42" fill="#F87171" opacity="0.045" />
 
-          {/* Red pulse waves radiating from the heart */}
+          {/* Red pulse waves radiating from the heart (intensify at Beat 2: 154+) */}
           {[0, 1, 2, 3, 4, 5].map((ring) => {
             const radius = 70 + ((frame * ringSpeed + ring * 68) % 390);
             const life = 1 - (radius - 70) / 390;
             return (
-              <g key={ring} opacity={Math.max(0, life) * 0.8}>
+              <g key={ring} opacity={Math.max(0, life) * (0.28 + heartBeatOn * 0.6)}>
                 <circle
                   cx={HEART_X}
                   cy={HEART_Y}
@@ -234,7 +259,7 @@ export const Scene5Physical: React.FC = () => {
           {/* Heart target reticle */}
           <g
             transform={`rotate(${frame * 0.8} ${HEART_X} ${HEART_Y})`}
-            opacity="0.85"
+            opacity={0.3 + heartBeatOn * 0.6}
           >
             <circle
               cx={HEART_X}
@@ -305,7 +330,7 @@ export const Scene5Physical: React.FC = () => {
         </svg>
       </div>
 
-      {/* Pulse telemetry card */}
+      {/* Pulse telemetry card (pops on Beat 2: "Tu corazón late acelerado") */}
       <div
         style={{
           position: 'absolute',
@@ -315,10 +340,12 @@ export const Scene5Physical: React.FC = () => {
           padding: '18px 22px 20px',
           borderRadius: 22,
           background: 'rgba(18, 20, 26, 0.86)',
-          border: '1.5px solid rgba(248, 113, 113, 0.48)',
+          border: `1.5px solid rgba(248, 113, 113, ${0.48 + overloadBeat * 0.4})`,
           boxShadow: '0 18px 44px rgba(0, 0, 0, 0.45), 0 0 28px rgba(239, 68, 68, 0.16)',
           fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
           zIndex: 22,
+          opacity: 0.35 + heartBeatOn * 0.65,
+          scale: 0.92 + heartBeatOn * 0.08,
           translate: `0px ${Math.sin(frame / 28) * 4}px`,
         }}
       >
@@ -363,7 +390,7 @@ export const Scene5Physical: React.FC = () => {
         </div>
       </div>
 
-      {/* Stress telemetry card */}
+      {/* Stress telemetry card (surges on Beat 3: "el cortisol inunda cada rincón de tu sangre") */}
       <div
         style={{
           position: 'absolute',
@@ -373,10 +400,12 @@ export const Scene5Physical: React.FC = () => {
           padding: '18px 22px 20px',
           borderRadius: 22,
           background: 'rgba(18, 20, 26, 0.86)',
-          border: '1.5px solid rgba(251, 146, 60, 0.45)',
+          border: `1.5px solid rgba(251, 146, 60, ${0.45 + overloadBeat * 0.4})`,
           boxShadow: '0 18px 44px rgba(0, 0, 0, 0.45), 0 0 28px rgba(251, 146, 60, 0.14)',
           fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
           zIndex: 22,
+          opacity: 0.35 + cortisolFlood * 0.65,
+          scale: 0.92 + cortisolFlood * 0.08,
           translate: `0px ${Math.cos(frame / 31) * 4}px`,
         }}
       >

@@ -1,7 +1,29 @@
-node_modules
-dist
-.DS_Store
-.env
+# Dependencies & Remotion build/cache
+node_modules/
+dist/
+build/
+.remotion/
+*.tsbuildinfo
 
-# Ignore the output video from Git but not videos you import into src/.
-out
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Rendered videos, stills & temporary audio samples
+out/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini

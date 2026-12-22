@@ -1,0 +1,32 @@
+{
+  "id": "VideoViralBase",
+  "audioFile": "public/audio/VideoViralBase.wav",
+  "voice": "Fenrir",
+  "style": "Natural, clear Latin-American Spanish narration, engaging conversational documentary tone, steady unhurried pace, crisp articulation, calm pauses between paragraphs.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "¿Qué pasaría si dejaras de dormir durante setenta y dos horas? Tu cuerpo empieza a cobrar la factura."
+    },
+    {
+      "id": "first24",
+      "text": "Primeras veinticuatro horas: tu cerebro está cansado, pero todavía puede mantenerse en pie. El cortisol sube y aparece la niebla mental: tu atención ya no es la misma."
+    },
+    {
+      "id": "microsleep",
+      "text": "A las cuarenta y ocho horas, tu cuerpo empieza a desconectarse sin avisar. Llegan los microsueños: tres segundos en los que tu cerebro se apaga. Parpadeas y pierdes recuerdos que ni recuerdas."
+    },
+    {
+      "id": "hallucinations",
+      "text": "A las setenta y dos horas, la realidad empieza a romperse en tu cabeza. Ves sombras que se mueven, oyes ruidos que no están. Tu cerebro confunde lo real con lo imaginado."
+    },
+    {
+      "id": "physical",
+      "text": "Pero el peligro no es solo mental. Tu corazón late acelerado y el cortisol inunda cada rincón de tu sangre. El cuerpo cobra caro."
+    },
+    {
+      "id": "recovery",
+      "text": "Entonces, por fin, apagas la luz y duermes. Las ondas del sueño profundo limpian tu cerebro. Mañana todo vuelve a empezar."
+    }
+  ]
+}

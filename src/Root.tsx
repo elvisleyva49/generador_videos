@@ -1,11 +1,21 @@
-import {Composition, staticFile} from 'remotion';
-import {getAudioDurationInSeconds} from '@remotion/media-utils';
-import {FPS, TOTAL_FRAMES} from './lib/timeline';
-import {VideoViralBase} from './VideoViralBase';
+import {Composition, Folder} from 'remotion';
+import {getAudioDurationMetadata} from './shared/audioDuration';
+import {
+  FPS as GRAVITY_FPS,
+  TOTAL_FRAMES as GRAVITY_TOTAL_FRAMES,
+} from './videos/Gravedad5Segundos/timeline';
+import {Gravedad5Segundos} from './videos/Gravedad5Segundos/Gravedad5Segundos';
+import {
+  FPS as SUN_FPS,
+  TOTAL_FRAMES as SUN_TOTAL_FRAMES,
+} from './videos/SolApagado/timeline';
+import {SolApagado} from './videos/SolApagado/SolApagado';
+import {FPS, TOTAL_FRAMES} from './videos/VideoViralBase/timeline';
+import {VideoViralBase} from './videos/VideoViralBase/VideoViralBase';
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <>
+    <Folder name="Videos">
       <Composition
         id="VideoViralBase"
         component={VideoViralBase}
@@ -13,16 +23,32 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1080}
         height={1920}
-        calculateMetadata={async () => {
-          // The composition length is always the exact length of the voice-over.
-          const durationInSeconds = await getAudioDurationInSeconds(
-            staticFile('voz.wav'),
-          );
-          return {
-            durationInFrames: Math.max(1, Math.round(durationInSeconds * FPS)),
-          };
-        }}
+        calculateMetadata={() =>
+          getAudioDurationMetadata('audio/VideoViralBase.wav', FPS)
+        }
       />
-    </>
+      <Composition
+        id="Gravedad5Segundos"
+        component={Gravedad5Segundos}
+        durationInFrames={GRAVITY_TOTAL_FRAMES}
+        fps={GRAVITY_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={() =>
+          getAudioDurationMetadata('audio/Gravedad5Segundos.wav', GRAVITY_FPS)
+        }
+      />
+      <Composition
+        id="SolApagado"
+        component={SolApagado}
+        durationInFrames={SUN_TOTAL_FRAMES}
+        fps={SUN_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={() =>
+          getAudioDurationMetadata('audio/SolApagado.wav', SUN_FPS)
+        }
+      />
+    </Folder>
   );
 };

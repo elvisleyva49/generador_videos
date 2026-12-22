@@ -1,8 +1,9 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {BackgroundScene} from '../components/BackgroundScene';
-import {Character} from '../components/Character';
-import {StatBadge} from '../components/StatBadge';
-import {SCENE_DURATIONS} from '../lib/timeline';
+import {BackgroundScene} from '../../../shared/BackgroundScene';
+import {Character} from '../../../shared/Character';
+import {StatBadge} from '../../../shared/StatBadge';
+import {bell, clamp01} from '../../../shared/anim';
+import {SCENE_DURATIONS} from '../timeline';
 
 const SCENE_DURATION = SCENE_DURATIONS.microsleep;
 
@@ -75,6 +76,11 @@ export const Scene3Microsleep: React.FC = () => {
 
   const screenFlicker = isMicro ? 0.86 + Math.sin(frame * 1.7) * 0.05 : 0.96 + Math.sin(frame / 5) * 0.04;
   const pulse = 0.5 + 0.5 * Math.sin(frame / 9);
+  // Beat 1 warning ("desconectarse sin avisar"): signal turns unstable before micro-sleeps.
+  const unstableSignal = frame >= 160 && frame < 315;
+  // Beat 3 ("Parpadeas y pierdes recuerdos que ni recuerdas"): explicit blink + dissolving memory fragments.
+  const blinkFlash = bell(frame, 608, 12);
+  const memoryLossProgress = clamp01((frame - 660) / 170);
 
   return (
     <div style={{position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: '#06060f'}}>
@@ -129,8 +135,8 @@ export const Scene3Microsleep: React.FC = () => {
           />
           ACTIVIDAD CEREBRAL
         </span>
-        <span style={{color: isMicro ? '#93C5FD' : 'rgba(191, 219, 254, 0.75)'}}>
-          {isMicro ? 'APAGÓN NEURAL' : 'FASE 48 H'}
+        <span style={{color: isMicro ? '#93C5FD' : unstableSignal ? '#FBBF24' : 'rgba(191, 219, 254, 0.75)'}}>
+          {isMicro ? 'APAGÓN NEURAL · 3 S' : memoryLossProgress > 0.15 ? 'PÉRDIDA DE MEMORIA' : unstableSignal ? 'SEÑAL INESTABLE' : 'FASE 48 H'}
         </span>
       </div>
 
@@ -542,7 +548,64 @@ export const Scene3Microsleep: React.FC = () => {
             </g>
           );
         })}
+
+        {/* Beat 3 ("Parpadeas y pierdes recuerdos que ni recuerdas"): fading memory blocks */}
+        {memoryLossProgress > 0 &&
+          [
+            {dx: -165, dy: -135, label: 'MEMORIA -1', delay: 0},
+            {dx: -95, dy: -205, label: 'DATO PERDIDO', delay: 0.2},
+            {dx: 85, dy: -185, label: 'RECUERDO', delay: 0.38},
+            {dx: 145, dy: -110, label: '00:03 BORRADO', delay: 0.56},
+          ].map((frag, index) => {
+            const localT = clamp01((memoryLossProgress - frag.delay) / 0.42);
+            const fadeOut = localT * (1 - clamp01((localT - 0.55) / 0.45));
+            const driftY = -localT * 68;
+            return (
+              <g
+                key={index}
+                transform={`translate(${HEAD_X + frag.dx} ${HEAD_Y + frag.dy + driftY})`}
+                opacity={fadeOut * 0.92}
+              >
+                <rect
+                  x="-72"
+                  y="-18"
+                  width="144"
+                  height="34"
+                  rx="10"
+                  fill="rgba(15, 23, 42, 0.85)"
+                  stroke="#93C5FD"
+                  strokeWidth="1.5"
+                  strokeDasharray="6 4"
+                />
+                <text
+                  x="0"
+                  y="5"
+                  textAnchor="middle"
+                  fill="#BFDBFE"
+                  fontFamily='"JetBrains Mono", Consolas, monospace'
+                  fontSize="14"
+                  fontWeight="700"
+                >
+                  {frag.label}
+                </text>
+              </g>
+            );
+          })}
       </svg>
+
+      {/* Rapid eyelid blink overlay on "Parpadeas" */}
+      {blinkFlash > 0.01 && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: '#020617',
+            opacity: blinkFlash * 0.72,
+            pointerEvents: 'none',
+            zIndex: 28,
+          }}
+        />
+      )}
 
       <StatBadge text="48 h · fallos de memoria" tone="orange" top={1522} delay={-4} fontSize={46} />
     </div>

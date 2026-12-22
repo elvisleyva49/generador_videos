@@ -1,5 +1,5 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {seeded, TAU} from '../lib/anim';
+import {seeded, TAU} from './anim';
 
 export type BackgroundVariant =
   | 'room'

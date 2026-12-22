@@ -1,0 +1,31 @@
+{
+  "id": "SolApagado",
+  "audioFile": "public/audio/SolApagado.wav",
+  "voice": "Fenrir",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "¿Qué pasaría si el Sol se apagara de repente? Por ocho minutos, nadie en la Tierra notaríamos absolutamente nada."
+    },
+    {
+      "id": "eight_minutes",
+      "text": "Al minuto ocho llega el último rayo de luz. El cielo se vuelve negro al instante y la Tierra sale disparada en línea recta hacia el espacio."
+    },
+    {
+      "id": "first_week",
+      "text": "En una semana, la temperatura cae bajo cero. Sin luz solar, las plantas dejan de producir oxígeno y los bosques comienzan a apagarse."
+    },
+    {
+      "id": "first_year",
+      "text": "Al año siguiente, el planeta alcanza menos setenta grados. Las ciudades quedan cubiertas de hielo y todo el océano se congela por encima."
+    },
+    {
+      "id": "deep_life",
+      "text": "Pero bajo kilómetros de hielo, el agua líquida resiste. Cerca de volcanes submarinos, la vida seguiría intacta lejos del frío exterior."
+    },
+    {
+      "id": "balance",
+      "text": "Cada mañana que sientes su calor, esa estrella sostiene la luz, el aire y cada latido vivo sobre la Tierra."
+    }
+  ]
+}

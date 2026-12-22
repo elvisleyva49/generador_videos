@@ -1,16 +1,16 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {BackgroundScene} from '../components/BackgroundScene';
-import {Character} from '../components/Character';
-import {StatBadge} from '../components/StatBadge';
-import {bell, seeded} from '../lib/anim';
-import {SCENE_DURATIONS} from '../lib/timeline';
+import {BackgroundScene} from '../../../shared/BackgroundScene';
+import {Character} from '../../../shared/Character';
+import {StatBadge} from '../../../shared/StatBadge';
+import {bell, clamp01, seeded} from '../../../shared/anim';
+import {SCENE_DURATIONS} from '../timeline';
 
 const SCENE_DURATION = SCENE_DURATIONS.hook;
 
 const CLOCK_FONT =
   '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace';
 
-const CLOCK_CHANGES = [0, 112, 236];
+const CLOCK_CHANGES = [0, 112, 211];
 const CLOCK_VALUES = ['24 H', '48 H', '72 H'] as const;
 
 export const Scene1Hook: React.FC = () => {
@@ -42,6 +42,8 @@ export const Scene1Hook: React.FC = () => {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+  // Beat 2 ("Tu cuerpo empieza a cobrar la factura." at local frame 310): escalate warning state.
+  const billingBeat = clamp01((frame - 310) / 28);
 
   return (
     <div style={{position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: '#05050c'}}>
@@ -230,10 +232,10 @@ export const Scene1Hook: React.FC = () => {
                 fontSize: 20,
                 fontWeight: 700,
                 letterSpacing: 4,
-                color: 'rgba(254, 202, 202, 0.68)',
+                color: billingBeat > 0.5 ? '#FCA5A5' : 'rgba(254, 202, 202, 0.68)',
               }}
             >
-              TIEMPO SIN DORMIR
+              {billingBeat > 0.5 ? 'ALERTA · DÉFICIT CRÍTICO' : 'TIEMPO SIN DORMIR'}
             </div>
             <div
               style={{
@@ -348,6 +350,19 @@ export const Scene1Hook: React.FC = () => {
           })}
         </svg>
       </div>
+
+      {/* Red escalation vignette on "Tu cuerpo empieza a cobrar la factura" */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse at 50% 50%, rgba(239, 68, 68, 0) 42%, rgba(185, 28, 28, 0.42) 100%)',
+          opacity: billingBeat * (0.45 + redPulse * 0.45),
+          pointerEvents: 'none',
+          zIndex: 40,
+        }}
+      />
 
       {/* Floating red badge, already on screen at frame 0 */}
       <StatBadge text="0 horas de sueño" tone="red" top={1528} delay={-14} fontSize={50} />

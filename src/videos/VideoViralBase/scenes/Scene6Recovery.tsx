@@ -1,9 +1,9 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {BackgroundScene} from '../components/BackgroundScene';
-import {Character} from '../components/Character';
-import {StatBadge} from '../components/StatBadge';
-import {bell, clamp01, seeded, TAU} from '../lib/anim';
-import {RECOVERY_BEATS, SCENE_DURATIONS} from '../lib/timeline';
+import {BackgroundScene} from '../../../shared/BackgroundScene';
+import {Character} from '../../../shared/Character';
+import {StatBadge} from '../../../shared/StatBadge';
+import {bell, clamp01, seeded, TAU} from '../../../shared/anim';
+import {RECOVERY_BEATS, SCENE_DURATIONS} from '../timeline';
 
 const SCENE_DURATION = SCENE_DURATIONS.recovery;
 

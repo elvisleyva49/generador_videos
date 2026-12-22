@@ -1,8 +1,9 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {BackgroundScene} from '../components/BackgroundScene';
-import {Character} from '../components/Character';
-import {StatBadge} from '../components/StatBadge';
-import {SCENE_DURATIONS} from '../lib/timeline';
+import {BackgroundScene} from '../../../shared/BackgroundScene';
+import {Character} from '../../../shared/Character';
+import {StatBadge} from '../../../shared/StatBadge';
+import {clamp01} from '../../../shared/anim';
+import {SCENE_DURATIONS} from '../timeline';
 
 const SCENE_DURATION = SCENE_DURATIONS.first24;
 
@@ -31,26 +32,46 @@ export const Scene2First24: React.FC = () => {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const brainPower = interpolate(frame, [0, SCENE_DURATION], [1, 0.7], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  // Narrative beats synced to narration (scene starts at global 493):
+  // Beat 1 (0-117): "Primeras 24 horas:" -> clean neural scan
+  // Beat 2 (117-391): "tu cerebro está cansado, pero todavía puede mantenerse en pie."
+  // Beat 3 (391-480): "El cortisol sube" -> cortisol waves & meter surge
+  // Beat 4 (480-619): "y aparece la niebla mental:" -> fog rolls in
+  // Beat 5 (619-803): "tu atención ya no es la misma." -> focus drops & neurons dim
+  const fatigueBeat = clamp01((frame - 117) / 36);
+  const cortisolSurge = clamp01((frame - 391) / 42);
+  const attentionDrop = clamp01((frame - 619) / 38);
+  const brainPower = interpolate(
+    frame,
+    [0, 117, 480, 619, SCENE_DURATION],
+    [1, 0.96, 0.84, 0.68, 0.56],
+    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
+  );
   // The fog rolls in with the line "y aparece la niebla mental" (local frames ~480-545).
   const fogOpacity = interpolate(
     frame,
-    [0, 140, 430, 545, SCENE_DURATION],
-    [0.06, 0.14, 0.34, 0.9, 0.96],
+    [0, 460, 520, 620, SCENE_DURATION],
+    [0.02, 0.08, 0.82, 0.92, 0.98],
     {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
   );
-  const fogScale = interpolate(frame, [0, SCENE_DURATION], [0.82, 1.12], {
+  const fogScale = interpolate(frame, [460, SCENE_DURATION], [0.82, 1.12], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   const scanY = 650 + ((frame * 2.25) % 350);
-  const ringRotation = frame * 0.22;
-  const ringRotationBack = -frame * 0.45;
+  const ringRotation = frame * (0.22 - attentionDrop * 0.12);
+  const ringRotationBack = -frame * (0.45 - attentionDrop * 0.2);
   const cortisolLevel = Math.round(
-    interpolate(frame, [0, SCENE_DURATION], [100, 168], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
+    interpolate(frame, [0, 391, 520, SCENE_DURATION], [100, 108, 152, 168], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  );
+  const energyLevel = Math.round(
+    interpolate(frame, [0, 117, 391, 619, SCENE_DURATION], [96, 90, 74, 52, 44], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
   );
   const pulse = 0.5 + 0.5 * Math.sin(frame / 18);
 
@@ -88,9 +109,11 @@ export const Scene2First24: React.FC = () => {
               opacity: 0.45 + pulse * 0.55,
             }}
           />
-          ESCANEO NEURAL
+          {attentionDrop > 0.5 ? 'ATENCIÓN REDUCIDA' : 'ESCANEO NEURAL'}
         </span>
-        <span style={{color: 'rgba(165, 243, 252, 0.78)'}}>FASE 24 H</span>
+        <span style={{color: attentionDrop > 0.5 ? '#FACC15' : 'rgba(165, 243, 252, 0.78)'}}>
+          {attentionDrop > 0.5 ? 'ENFOQUE -48 %' : 'FASE 24 H'}
+        </span>
       </div>
 
       <div
@@ -231,7 +254,8 @@ export const Scene2First24: React.FC = () => {
             const sx = BRAIN_X + (dx / dist) * 128;
             const sy = BRAIN_Y + (dy / dist) * 110;
             const blink = Math.pow(0.5 + 0.5 * Math.sin(frame / 20 + neuron.phase), 3);
-            const opacity = 0.25 + blink * 0.75;
+            const activeDim = 1 - attentionDrop * (index % 2 === 0 ? 0.65 : 0.35);
+            const opacity = (0.25 + blink * 0.75) * activeDim;
             return (
               <g key={index}>
                 <line
@@ -269,7 +293,7 @@ export const Scene2First24: React.FC = () => {
         </g>
 
         {/* Yellow cortisol waves climbing from the body into the brain */}
-        <g clipPath="url(#s2-wave-clip)">
+        <g clipPath="url(#s2-wave-clip)" opacity={0.18 + cortisolSurge * 0.82}>
           {Array.from({length: 6}, (_, index) => {
             const yBase = 1510 - ((frame * 2.05 + index * 152) % 860);
             const phase = frame * 0.085 + index * 1.3;
@@ -345,8 +369,31 @@ export const Scene2First24: React.FC = () => {
           })}
         </g>
 
+        {/* Brain reserve callout (Beat 2: "tu cerebro está cansado, pero todavía puede mantenerse en pie") */}
+        <g transform="translate(708 1348)" opacity={fatigueBeat}>
+          <rect x="0" y="0" width="292" height="78" rx="18" fill="rgba(18, 20, 26, 0.82)" stroke={attentionDrop > 0.5 ? 'rgba(248, 113, 113, 0.55)' : 'rgba(34, 211, 238, 0.45)'} strokeWidth="2" />
+          <text x="24" y="34" fill="#E0F2FE" fontFamily="Inter, system-ui, sans-serif" fontSize="19" fontWeight="700" letterSpacing="2">
+            ATENCIÓN
+          </text>
+          <text x="24" y="63" fill={attentionDrop > 0.5 ? '#F87171' : '#22D3EE'} fontFamily="Inter, system-ui, sans-serif" fontSize="29" fontWeight="800">
+            {energyLevel}% {attentionDrop > 0.5 ? '↓' : 'OK'}
+          </text>
+          <rect x="150" y="45" width="116" height="10" rx="5" fill="rgba(255,255,255,0.12)" />
+          <rect
+            x="150"
+            y="45"
+            width={116 * (energyLevel / 100)}
+            height="10"
+            rx="5"
+            fill={attentionDrop > 0.5 ? '#F87171' : '#22D3EE'}
+          />
+        </g>
+
         {/* Cortisol data tag */}
-        <g transform="translate(80 1348)">
+        <g
+          transform={`translate(80 1348) scale(${1 + cortisolSurge * 0.04})`}
+          opacity={0.72 + cortisolSurge * 0.28}
+        >
           <rect x="0" y="0" width="292" height="78" rx="18" fill="rgba(18, 20, 26, 0.82)" stroke="rgba(250, 204, 21, 0.45)" strokeWidth="2" />
           <rect x="0" y="0" width="292" height="78" rx="18" fill="url(#s2-cortisol-tag)" />
           <circle cx="34" cy="39" r="9" fill="#FACC15" opacity={0.5 + pulse * 0.5} />

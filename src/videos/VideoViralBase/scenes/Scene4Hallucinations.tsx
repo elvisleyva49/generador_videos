@@ -1,9 +1,9 @@
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {BackgroundScene} from '../components/BackgroundScene';
-import {Character} from '../components/Character';
-import {StatBadge} from '../components/StatBadge';
-import {seeded} from '../lib/anim';
-import {SCENE_DURATIONS} from '../lib/timeline';
+import {BackgroundScene} from '../../../shared/BackgroundScene';
+import {Character} from '../../../shared/Character';
+import {StatBadge} from '../../../shared/StatBadge';
+import {clamp01, seeded} from '../../../shared/anim';
+import {SCENE_DURATIONS} from '../timeline';
 
 const SCENE_DURATION = SCENE_DURATIONS.hallucinations;
 
@@ -330,7 +330,11 @@ const RoomArt: React.FC<{
   );
 };
 
-const HallucinationOverlay: React.FC<{readonly frame: number}> = ({frame}) => {
+const HallucinationOverlay: React.FC<{
+  readonly frame: number;
+  readonly shadowsOpacity: number;
+  readonly soundsOpacity: number;
+}> = ({frame, shadowsOpacity, soundsOpacity}) => {
   const handBob = Math.sin(frame / 24);
   const handBob2 = Math.cos(frame / 29);
   const shadowRun = ((frame * 1.6) % 520) - 60;
@@ -362,7 +366,7 @@ const HallucinationOverlay: React.FC<{readonly frame: number}> = ({frame}) => {
       </defs>
 
       {/* Creeping shadow blob across the floor */}
-      <g transform={`translate(${shadowRun} 0)`} opacity="0.72">
+      <g transform={`translate(${shadowRun} 0)`} opacity={0.72 * shadowsOpacity}>
         <path
           d={`M -40 790 C 10 ${742 + Math.sin(frame / 14) * 12} 70 760 96 790 C 132 764 176 ${772 + Math.cos(frame / 16) * 10} 206 804 L 206 840 L -40 840 Z`}
           fill="#0A0212"
@@ -374,8 +378,8 @@ const HallucinationOverlay: React.FC<{readonly frame: number}> = ({frame}) => {
 
       {/* Hand reaching from the right edge */}
       <g
-        transform={`translate(${362 + handBob * 20} ${560 + handBob2 * 16}) rotate(${-8 + handBob * 9})`}
-        opacity="0.92"
+        transform={`translate(${362 + handBob * 20 + (1 - shadowsOpacity) * 90} ${560 + handBob2 * 16}) rotate(${-8 + handBob * 9})`}
+        opacity={0.92 * shadowsOpacity}
       >
         <path
           d="M 120 380 C 88 268 54 186 18 118"
@@ -430,8 +434,8 @@ const HallucinationOverlay: React.FC<{readonly frame: number}> = ({frame}) => {
 
       {/* Smaller hand reaching from the left */}
       <g
-        transform={`translate(${86 + handBob2 * 18} ${646 + handBob * 18}) rotate(${9 + handBob2 * 10})`}
-        opacity="0.82"
+        transform={`translate(${86 + handBob2 * 18 - (1 - shadowsOpacity) * 90} ${646 + handBob * 18}) rotate(${9 + handBob2 * 10})`}
+        opacity={0.82 * shadowsOpacity}
       >
         <path
           d="M -70 260 C -48 176 -18 116 8 78"
@@ -487,6 +491,49 @@ const HallucinationOverlay: React.FC<{readonly frame: number}> = ({frame}) => {
           </g>
         ))}
       </g>
+
+      {/* Phantom audio waves ("oyes ruidos que no están", local 411+) */}
+      {soundsOpacity > 0.01 && (
+        <g opacity={soundsOpacity}>
+          {[0, 1, 2].map((arc) => {
+            const r = 34 + ((frame * 2.2 + arc * 42) % 130);
+            const alpha = Math.max(0, 1 - (r - 34) / 130);
+            return (
+              <g key={arc} opacity={alpha * 0.85}>
+                <path
+                  d={`M ${20} ${310 - r * 0.7} Q ${20 + r * 0.85} 310 ${20} ${310 + r * 0.7}`}
+                  fill="none"
+                  stroke="#67E8F9"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={`M ${PANE_W - 20} ${310 - r * 0.7} Q ${PANE_W - 20 - r * 0.85} 310 ${PANE_W - 20} ${310 + r * 0.7}`}
+                  fill="none"
+                  stroke="#F0ABFC"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </g>
+            );
+          })}
+          <g transform="translate(132 184)">
+            <rect width="182" height="32" rx="10" fill="rgba(24, 6, 36, 0.88)" stroke="#67E8F9" strokeWidth="1.5" />
+            <text
+              x="91"
+              y="21"
+              textAnchor="middle"
+              fill="#A5F3FC"
+              fontFamily='"JetBrains Mono", Consolas, monospace'
+              fontSize="14"
+              fontWeight="700"
+              letterSpacing="1"
+            >
+              RUIDO FANTASMA
+            </text>
+          </g>
+        </g>
+      )}
 
       {/* Shadow tendrils curling from the top corners */}
       {[0, 1, 2].map((index) => {
@@ -629,15 +676,24 @@ export const Scene4Hallucinations: React.FC = () => {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const intensity = 0.55 + progress * 0.45;
+  // Beats synced to narration (scene starts at global 2147):
+  // 0-301: "A las 72 horas, la realidad empieza a romperse en tu cabeza."
+  // 301-411: "Ves sombras que se mueven,"
+  // 411-545: "oyes ruidos que no están."
+  // 545-777: "Tu cerebro confunde lo real con lo imaginado."
+  const breakBeat = clamp01((frame - 90) / 180);
+  const shadowsBeat = clamp01((frame - 295) / 36);
+  const soundsBeat = clamp01((frame - 411) / 32);
+  const confusionBeat = clamp01((frame - 545) / 40);
+  const intensity = 0.25 + breakBeat * 0.75;
   const enter = spring({frame, fps, config: {damping: 18, stiffness: 210, mass: 0.7}});
 
   const turbulenceSeed = Math.floor(frame / 4) % 9;
   const warpBurst = Math.pow(0.5 + 0.5 * Math.sin(frame * 0.17 + 0.6), 2);
-  const warpScale = 5 + intensity * (8 + warpBurst * 18);
-  const warpSkew = Math.sin(frame / 25) * (1.2 + intensity * 1.5);
-  const warpRotate = Math.sin(frame / 37 + 0.8) * (0.7 + intensity * 0.7);
-  const warpScaleCss = 1.035 + Math.sin(frame / 19) * 0.008;
+  const warpScale = 1 + intensity * (10 + warpBurst * 20);
+  const warpSkew = Math.sin(frame / 25) * (0.4 + intensity * 2.2);
+  const warpRotate = Math.sin(frame / 37 + 0.8) * (0.3 + intensity * 1.1);
+  const warpScaleCss = 1.01 + breakBeat * 0.025 + Math.sin(frame / 19) * 0.008;
 
   const rightCharX = Math.sin(frame * 0.21) * 7;
   const rightCharY = Math.cos(frame * 0.13) * 5;
@@ -775,7 +831,7 @@ export const Scene4Hallucinations: React.FC = () => {
         >
           <RoomArt weird frame={frame} prefix="s4-right" />
 
-          {/* Ghost after-images of the character */}
+          {/* Ghost after-images of the character (enter on "Ves sombras que se mueven") */}
           <div
             style={{
               position: 'absolute',
@@ -783,7 +839,7 @@ export const Scene4Hallucinations: React.FC = () => {
               top: CHAR_TOP + 8 + Math.cos(frame / 15) * 10,
               width: CHAR_W,
               height: CHAR_H,
-              opacity: 0.24,
+              opacity: 0.28 * shadowsBeat,
               filter: 'blur(5px) hue-rotate(55deg)',
               rotate: `${6 + Math.sin(frame / 19) * 5}deg`,
               zIndex: 3,
@@ -803,7 +859,7 @@ export const Scene4Hallucinations: React.FC = () => {
               top: CHAR_TOP - 4 + Math.sin(frame / 18) * 9,
               width: CHAR_W,
               height: CHAR_H,
-              opacity: 0.2,
+              opacity: 0.24 * shadowsBeat,
               filter: 'blur(7px) hue-rotate(-40deg)',
               rotate: `${-7 + Math.cos(frame / 16) * 5}deg`,
               zIndex: 3,
@@ -837,8 +893,25 @@ export const Scene4Hallucinations: React.FC = () => {
           </div>
         </div>
 
-        <HallucinationOverlay frame={frame} />
-        <PaneLabel label="ALUCINACIÓN" sub="SOMBRAS EN MOVIMIENTO" weird frame={frame} />
+        <HallucinationOverlay
+          frame={frame}
+          shadowsOpacity={shadowsBeat}
+          soundsOpacity={soundsBeat}
+        />
+        <PaneLabel
+          label={confusionBeat > 0.5 && Math.floor(frame / 22) % 2 === 0 ? '¿REALIDAD?' : 'ALUCINACIÓN'}
+          sub={
+            confusionBeat > 0.5
+              ? 'CONFUSIÓN PERCEPTIVA'
+              : soundsBeat > 0.5
+                ? 'RUIDOS INEXISTENTES'
+                : shadowsBeat > 0.5
+                  ? 'SOMBRAS EN MOVIMIENTO'
+                  : 'DISTORSIÓN INICIAL'
+          }
+          weird
+          frame={frame}
+        />
       </div>
 
       {/* Split-screen divider and VS marker */}
