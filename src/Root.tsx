@@ -10,6 +10,11 @@ import {
   TOTAL_FRAMES as SUN_TOTAL_FRAMES,
 } from './videos/SolApagado/timeline';
 import {SolApagado} from './videos/SolApagado/SolApagado';
+import {
+  FPS as ESTUDIAR_FPS,
+  TOTAL_FRAMES as ESTUDIAR_TOTAL_FRAMES,
+} from './videos/EstudiarSistemas/timeline';
+import {EstudiarSistemas} from './videos/EstudiarSistemas/EstudiarSistemas';
 import {FPS, TOTAL_FRAMES} from './videos/VideoViralBase/timeline';
 import {VideoViralBase} from './videos/VideoViralBase/VideoViralBase';
 
@@ -17,7 +22,7 @@ export const RemotionRoot: React.FC = () => {
   return (
     <Folder name="Videos">
       <Composition
-        id="VideoViralBase"
+        id="VideoPrueba"
         component={VideoViralBase}
         durationInFrames={TOTAL_FRAMES}
         fps={FPS}
@@ -47,6 +52,17 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         calculateMetadata={() =>
           getAudioDurationMetadata('audio/SolApagado.wav', SUN_FPS)
+        }
+      />
+      <Composition
+        id="EstudiarSistemas"
+        component={EstudiarSistemas}
+        durationInFrames={ESTUDIAR_TOTAL_FRAMES}
+        fps={ESTUDIAR_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={() =>
+          getAudioDurationMetadata('audio/EstudiarSistemas.wav', ESTUDIAR_FPS)
         }
       />
     </Folder>

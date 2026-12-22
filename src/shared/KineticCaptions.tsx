@@ -4,7 +4,7 @@ export type CaptionCue = {
   readonly start: number;
   readonly end: number;
   readonly words: readonly string[];
-  /** Global frame at which each word becomes the active (boxed) word. */
+  /** Global frame at which each word becomes the active word. */
   readonly wordFrames?: readonly number[];
   /** When present, the cue is rendered as centred stacked lines (opening hook). */
   readonly lines?: readonly (readonly string[])[];
@@ -15,58 +15,26 @@ type WordState = 'upcoming' | 'active' | 'spoken';
 const CaptionWord: React.FC<{
   readonly word: string;
   readonly state: WordState;
-  readonly frame: number;
-}> = ({word, state, frame}) => {
+}> = ({word, state}) => {
   const isActive = state === 'active';
-  const shimmer = 1 + Math.sin(frame * 0.16) * 0.018;
-  const cornerScale = 1 + Math.sin(frame * 0.22) * 0.12;
 
   return (
     <span
       style={{
-        position: 'relative',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: isActive ? '3px 13px 5px' : '5px 13px',
-        border: isActive ? '2px solid #3B82F6' : '2px solid transparent',
-        borderRadius: 3,
-        color: '#FFFFFF',
-        opacity: state === 'upcoming' ? 0.45 : 1,
+        padding: '4px 10px',
+        color: isActive ? '#FFFFFF' : state === 'spoken' ? '#F1F5F9' : '#FFFFFF',
+        opacity: state === 'upcoming' ? 0.42 : isActive ? 1 : 0.86,
         textShadow: isActive
-          ? '0 0 26px rgba(147, 197, 253, 0.55), 0 4px 18px rgba(0, 0, 0, 0.85)'
-          : '0 4px 18px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.9)',
-        boxShadow: isActive ? '0 0 26px rgba(59, 130, 246, 0.28)' : 'none',
-        scale: isActive ? shimmer : 1,
+          ? '0 0 22px rgba(255, 255, 255, 0.55), 0 4px 18px rgba(0, 0, 0, 0.92)'
+          : '0 4px 18px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.95)',
+        scale: isActive ? 1.07 : 1,
+        transformOrigin: '50% 60%',
       }}
     >
       {word}
-      {isActive && (
-        <>
-          {(
-            [
-              {top: -6, left: -6},
-              {top: -6, right: -6},
-              {bottom: -6, left: -6},
-              {bottom: -6, right: -6},
-            ] as const
-          ).map((corner, index) => (
-            <span
-              key={index}
-              style={{
-                position: 'absolute',
-                ...corner,
-                width: 9,
-                height: 9,
-                backgroundColor: '#FFFFFF',
-                border: '1.5px solid #3B82F6',
-                scale: cornerScale,
-                boxShadow: '0 0 8px rgba(255, 255, 255, 0.7)',
-              }}
-            />
-          ))}
-        </>
-      )}
     </span>
   );
 };
@@ -145,7 +113,6 @@ const CueView: React.FC<{readonly cue: CaptionCue; readonly frame: number}> = ({
                   key={`${word}-${index}`}
                   word={word}
                   state={wordState(index)}
-                  frame={frame}
                 />
               );
             })}
@@ -168,7 +135,6 @@ const CueView: React.FC<{readonly cue: CaptionCue; readonly frame: number}> = ({
               key={`${word}-${index}`}
               word={word}
               state={wordState(index)}
-              frame={frame}
             />
           ))}
         </div>

@@ -1,0 +1,31 @@
+{
+  "id": "EstudiarSistemas",
+  "audioFile": "public/audio/EstudiarSistemas.wav",
+  "voice": "Fenrir",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "¿Qué pasaría si decides estudiar Ingeniería de Sistemas? El primer día entras pensando en videojuegos o computadoras, y sales viendo el mundo de otra forma."
+    },
+    {
+      "id": "math_trick",
+      "text": "Al principio las matemáticas te hacen dudar, hasta que entiendes el truco: romper cualquier caos gigante en piezas pequeñas que sí puedes resolver."
+    },
+    {
+      "id": "midnight_bug",
+      "text": "Pasarás madrugadas enteras persiguiendo un error invisible, pero cuando al fin corre sin fallos, esa sensación no se compara con nada."
+    },
+    {
+      "id": "world_inside",
+      "text": "Empiezas a entender qué pasa en segundos cada vez que pagas con el celular, pides un auto o hablas con alguien en otro país."
+    },
+    {
+      "id": "career_field",
+      "text": "Al egresar puedes crear herramientas desde cero, blindar sistemas contra ataques o construir tecnología trabajando desde tu casa o viajando."
+    },
+    {
+      "id": "close",
+      "text": "Así que ya sabes: no solo aprendes a usar aplicaciones, te vuelves quien las imagina y las hace reales."
+    }
+  ]
+}

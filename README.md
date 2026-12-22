@@ -80,8 +80,8 @@ npx remotion render <VideoId> out/<VideoId>.mp4
 
 ## Estándar para cada video nuevo
 
-1. **Idea → Guion (`voice.json`):** ~130–160 palabras en 5–6 escenas (~55–65 s): Gancho (0–7 s) + 4 escenas de desarrollo explicativo puro + Cierre documental corto (4–6 s con remate directo del tema, sin CTAs genéricos ni preguntas tipo *"¿qué otro escenario quieres ver?"*), usando `<long pause>` entre bloques.
+1. **Idea → Guion (`voice.json`):** ~130–160 palabras en 5–6 escenas (~50–65 s): Gancho (0–7 s) + 4 escenas de desarrollo explicativo puro + Cierre documental directo (4–6 s rematando con una conclusión para el espectador tipo *"Así que ya sabes..."* o *"La próxima vez que..."*, sin CTAs genéricos ni preguntas meta), usando `<long pause>` entre bloques.
 2. **Audio + Alineación:** ejecutar `generar_voz.py` y `alinear_tiempos.py` para fijar `SCENE_CUTS`, `TOTAL_FRAMES` y `wordFrames` reales.
-3. **Vectores nuevos con el mismo ADN visual:** reutilizar `KineticCaptions`, `StatBadge`, `SeriesHud` y `BackgroundScene`, diseñando **personajes, ropa, escenarios y objetos SVG nuevos** acordes al tema (sin reciclar siempre los mismos dibujos).
+3. **Escenarios cambiantes, coherencia causal y personajes en acción (cero look de diapositiva):** diseñar escenarios naturales propios de cada escena (que incluso pueden cambiar de plano o lugar dentro de la misma escena si la narración lo pide). Cada acción y elemento visual debe guardar coherencia lógica con la premisa general del video, y el personaje debe accionar y reaccionar físicamente a lo que dice la voz. Subtítulos limpios palabra por palabra sin recuadros ni puntos en las esquinas.
 4. **Escenas por beats (sin loops tipo GIF):** cada escena debe avanzar visualmente en 2–4 sub-beats sincronizados con cada frase del narrador.
 5. **QA:** pasar `npm run lint` y revisar fotogramas clave antes del render final.
