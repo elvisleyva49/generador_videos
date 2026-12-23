@@ -1,0 +1,31 @@
+{
+  "id": "AguantarEstornudo",
+  "audioFile": "public/audio/AguantarEstornudo.wav",
+  "voice": "Fenrir",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "¿Qué pasaría si te aguantas un estornudo? Ese aire comprimido no desaparece: busca salida dentro de tu cabeza."
+    },
+    {
+      "id": "pressure",
+      "text": "Un estornudo sale a más de ciento cincuenta kilómetros por hora. Al tapar nariz y boca, esa presión se multiplica por cinco y golpea directo tus vías internas."
+    },
+    {
+      "id": "ears",
+      "text": "La primera parada son los oídos. El aire entra a la fuerza por la trompa de Eustaquio, empuja tus tímpanos hacia afuera y puede provocar dolor o hasta romperlos."
+    },
+    {
+      "id": "throat_eyes",
+      "text": "Esa misma sacudida tensa la garganta y eleva la presión en la cabeza. En casos extremos llegan a reventarse pequeños vasos en los ojos o desgarrarse el cuello."
+    },
+    {
+      "id": "how_to",
+      "text": "Por eso nunca lo detengas por vergüenza. Si quieres evitar ruido o salpicar, cúbrete con el pliegue del codo o un pañuelo y deja salir el aire."
+    },
+    {
+      "id": "close",
+      "text": "Así que ya sabes: aguantarte un estornudo protege tu imagen un segundo, pero pone en aprietos a todo tu cuerpo."
+    }
+  ]
+}

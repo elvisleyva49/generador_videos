@@ -1,0 +1,106 @@
+import {useId} from 'react';
+import {useCurrentFrame} from 'remotion';
+import {seeded, TAU} from '../../../shared/anim';
+
+type Props = {
+  readonly glowColor: string;
+  readonly beamColor: string;
+  readonly particleColor: string;
+  readonly vignette?: number;
+  readonly particleCount?: number;
+};
+
+const MOTES = Array.from({length: 20}, (_, index) => ({
+  x: seeded(index * 5.17 + 3) * 1080,
+  y: seeded(index * 9.03 + 13) * 1920,
+  size: 2.2 + seeded(index * 4.49 + 7) * 4.6,
+  speed: 0.25 + seeded(index * 6.73 + 11) * 0.65,
+  sway: 14 + seeded(index * 3.81 + 5) * 34,
+  phase: seeded(index * 7.11 + 2) * TAU,
+}));
+
+/**
+ * Instance-scoped volumetric lighting overlay (beams, ambient halo, floating dust motes,
+ * and vignette) without CPU-heavy blur/turbulence filters.
+ */
+export const SceneAtmosphere: React.FC<Props> = ({
+  glowColor,
+  beamColor,
+  particleColor,
+  vignette = 0.54,
+  particleCount = 16,
+}) => {
+  const frame = useCurrentFrame();
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const beamSwayA = Math.sin(frame / 90) * 5;
+  const beamSwayB = Math.sin(frame / 115 + 1.8) * 6;
+  const beamOpacityA = 0.42 + Math.sin(frame / 42) * 0.1;
+  const beamOpacityB = 0.32 + Math.sin(frame / 54 + 1.4) * 0.08;
+  const glowPulse = 0.72 + Math.sin(frame / 36) * 0.14;
+
+  return (
+    <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden'}}>
+      <div
+        style={{
+          position: 'absolute',
+          left: 110,
+          top: 470,
+          width: 860,
+          height: 860,
+          borderRadius: '50%',
+          background: `radial-gradient(circle, ${glowColor} 0%, rgba(0,0,0,0) 68%)`,
+          opacity: glowPulse,
+          transform: `scale(${1 + Math.sin(frame / 48) * 0.04})`,
+        }}
+      />
+
+      <svg
+        width="1080"
+        height="1920"
+        viewBox="0 0 1080 1920"
+        style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}
+      >
+        <defs>
+          <linearGradient id={`atm-beam-${uid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={beamColor} stopOpacity="0.44" />
+            <stop offset="55%" stopColor={beamColor} stopOpacity="0.14" />
+            <stop offset="100%" stopColor={beamColor} stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={`atm-mote-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={particleColor} stopOpacity="0.95" />
+            <stop offset="45%" stopColor={particleColor} stopOpacity="0.32" />
+            <stop offset="100%" stopColor={particleColor} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <g opacity={beamOpacityA} transform={`rotate(${-16 + beamSwayA} 140 -40)`}>
+          <polygon points="100,-40 240,-40 710,1920 260,1920" fill={`url(#atm-beam-${uid})`} />
+        </g>
+        <g opacity={beamOpacityB} transform={`rotate(${15 + beamSwayB} 920 -40)`}>
+          <polygon points="840,-60 980,-60 760,1920 390,1920" fill={`url(#atm-beam-${uid})`} />
+        </g>
+
+        {MOTES.slice(0, particleCount).map((m, idx) => {
+          const travel = (m.y - frame * m.speed + 2140) % 2100;
+          const x = m.x + Math.sin(frame * 0.02 + m.phase) * m.sway;
+          const y = travel - 90;
+          const twinkle = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(frame * 0.045 + m.phase));
+          return (
+            <g key={idx} opacity={twinkle} transform={`translate(${x} ${y})`}>
+              <circle r={m.size * 3.1} fill={`url(#atm-mote-${uid})`} />
+              <circle r={m.size * 0.85} fill={particleColor} opacity="0.88" />
+            </g>
+          );
+        })}
+      </svg>
+
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 44%, rgba(0,0,0,${vignette}) 100%)`,
+        }}
+      />
+    </div>
+  );
+};

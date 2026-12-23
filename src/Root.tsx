@@ -15,6 +15,11 @@ import {
   TOTAL_FRAMES as ESTUDIAR_TOTAL_FRAMES,
 } from './videos/EstudiarSistemas/timeline';
 import {EstudiarSistemas} from './videos/EstudiarSistemas/EstudiarSistemas';
+import {
+  FPS as SNEEZE_FPS,
+  TOTAL_FRAMES as SNEEZE_TOTAL_FRAMES,
+} from './videos/AguantarEstornudo/timeline';
+import {AguantarEstornudo} from './videos/AguantarEstornudo/AguantarEstornudo';
 import {FPS, TOTAL_FRAMES} from './videos/VideoViralBase/timeline';
 import {VideoViralBase} from './videos/VideoViralBase/VideoViralBase';
 
@@ -63,6 +68,17 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         calculateMetadata={() =>
           getAudioDurationMetadata('audio/EstudiarSistemas.wav', ESTUDIAR_FPS)
+        }
+      />
+      <Composition
+        id="AguantarEstornudo"
+        component={AguantarEstornudo}
+        durationInFrames={SNEEZE_TOTAL_FRAMES}
+        fps={SNEEZE_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={() =>
+          getAudioDurationMetadata('audio/AguantarEstornudo.wav', SNEEZE_FPS)
         }
       />
     </Folder>

@@ -1,7 +1,8 @@
 import {interpolate, useCurrentFrame} from 'remotion';
 import {clamp01} from '../../../shared/anim';
-import {CamilaHead, CamilaTorso} from '../components/Camila';
 import {StatBadge} from '../../../shared/StatBadge';
+import {CamilaArm, CamilaDefs, CamilaHand, CamilaHead, CamilaScope, CamilaTorso} from '../components/Camila';
+import {SceneAtmosphere} from '../components/SceneAtmosphere';
 import {SCENE_DURATIONS} from '../timeline';
 
 const SCENE_DURATION = SCENE_DURATIONS.close;
@@ -21,27 +22,34 @@ export const Scene6Close: React.FC = () => {
   });
 
   return (
-    <div style={{position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: '#0E2433'}}>
+    <CamilaScope>
+      <div style={{position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: '#0E2433'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: 'center center'}}>
         <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{display: 'block'}}>
           <defs>
-            <linearGradient id="es6-dawn" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0F2942" />
-              <stop offset="48%" stopColor="#0E5A68" />
-              <stop offset="82%" stopColor="#F59E0B" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#FEF3C7" stopOpacity="0.5" />
+            <CamilaDefs />
+            <linearGradient id="es6-dawn" x1="0" y1="0" x2="0.15" y2="1">
+              <stop offset="0%" stopColor="#081B33" />
+              <stop offset="46%" stopColor="#0E5A68" />
+              <stop offset="80%" stopColor="#F59E0B" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#FEF3C7" stopOpacity="0.65" />
             </linearGradient>
             <radialGradient id="es6-sun" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.72" />
+              <stop offset="0%" stopColor="#FEF9C3" stopOpacity="0.88" />
+              <stop offset="42%" stopColor="#FDE047" stopOpacity="0.34" />
               <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
             </radialGradient>
+            <linearGradient id="es6-tower" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#16344B" />
+              <stop offset="100%" stopColor="#07131F" />
+            </linearGradient>
           </defs>
 
           <rect width="1080" height="1920" fill="url(#es6-dawn)" />
-          <circle cx="540" cy={960 - stepForward * 75} r={220 + pulse * 14} fill="url(#es6-sun)" />
-          <circle cx="540" cy={960 - stepForward * 75} r="64" fill="#FDE047" opacity="0.9" />
+          <circle cx="540" cy={960 - stepForward * 75} r={240 + pulse * 14} fill="url(#es6-sun)" />
+          <circle cx="540" cy={960 - stepForward * 75} r="64" fill="#FEF08A" opacity="0.92" />
 
-          {/* Modern city towers illuminated as Camila points across them */}
+          {/* Shaded modern city towers illuminated as Camila points across them */}
           {[
             {x: 55, w: 120, h: 420},
             {x: 195, w: 105, h: 520},
@@ -51,7 +59,7 @@ export const Scene6Close: React.FC = () => {
             {x: 920, w: 115, h: 405},
           ].map((b, i) => (
             <g key={i} transform={`translate(${b.x} ${1390 - b.h})`}>
-              <rect width={b.w} height={b.h} rx="8" fill="#0B1F2E" />
+              <rect width={b.w} height={b.h} rx="8" fill="url(#es6-tower)" stroke="#7DD3FC" strokeOpacity="0.16" strokeWidth="2" />
               {[0, 1, 2, 3, 4].map((row) => (
                 <rect
                   key={row}
@@ -61,26 +69,27 @@ export const Scene6Close: React.FC = () => {
                   height="16"
                   rx="4"
                   fill="#FDE68A"
-                  opacity={0.24 + stepForward * 0.55}
+                  opacity={0.24 + stepForward * 0.58}
                 />
               ))}
             </g>
           ))}
 
           {/* Living light arcs connecting the city */}
-          <g opacity={0.25 + stepForward * 0.65}>
+          <g opacity={0.28 + stepForward * 0.65}>
             <path
               d="M 115 970 Q 320 820 540 880 T 975 985"
               fill="none"
               stroke="#FEF08A"
-              strokeWidth="4"
+              strokeWidth="4.5"
               strokeDasharray="10 10"
               strokeDashoffset={-frame * 1.4}
             />
           </g>
 
-          <rect x="0" y="1390" width="1080" height="530" fill="#091520" />
-          <line x1="0" y1="1335" x2="1080" y2="1335" stroke="#475569" strokeWidth="10" />
+          <rect x="0" y="1390" width="1080" height="530" fill="#07111A" />
+          <ellipse cx="540" cy="1410" rx="220" ry="28" fill="#000000" opacity="0.52" />
+          <line x1="0" y1="1335" x2="1080" y2="1335" stroke="#64748B" strokeWidth="10" />
           {[140, 340, 740, 940].map((rx, idx) => (
             <line key={idx} x1={rx} y1="1335" x2={rx} y2="1390" stroke="#475569" strokeWidth="8" />
           ))}
@@ -88,14 +97,7 @@ export const Scene6Close: React.FC = () => {
           {/* Camila: starts looking at phone -> pockets phone & gestures out across the city */}
           <g transform={`translate(390 ${835 - stepForward * 24})`}>
             <CamilaTorso />
-            {/* Left arm lowering phone */}
-            <path
-              d={`M 58 242 Q 30 335 ${122 - stepForward * 68} ${335 + stepForward * 105}`}
-              fill="none"
-              stroke="#365314"
-              strokeWidth="38"
-              strokeLinecap="round"
-            />
+            <CamilaArm d={`M 58 242 Q 30 335 ${122 - stepForward * 68} ${335 + stepForward * 105}`} />
             {stepForward < 0.7 && (
               <rect
                 x={104 - stepForward * 68}
@@ -110,15 +112,10 @@ export const Scene6Close: React.FC = () => {
               />
             )}
 
-            {/* Right arm extending proudly toward the city horizon */}
-            <path
+            <CamilaArm
               d={`M 242 242 Q ${300 + armSweep * 65} ${295 - armSweep * 95} ${280 + armSweep * 155} ${325 - armSweep * 165}`}
-              fill="none"
-              stroke="#365314"
-              strokeWidth="38"
-              strokeLinecap="round"
             />
-            <circle cx={280 + armSweep * 155} cy={325 - armSweep * 165} r="19" fill="#F0BA92" />
+            <CamilaHand cx={280 + armSweep * 155} cy={325 - armSweep * 165} r={19} />
 
             <CamilaHead
               mood={stepForward > 0.35 ? 'happy' : 'curious'}
@@ -129,6 +126,14 @@ export const Scene6Close: React.FC = () => {
         </svg>
       </div>
 
+      <SceneAtmosphere
+        idPrefix="es6-atm"
+        glowColor="rgba(253, 224, 71, 0.24)"
+        beamColor="rgba(254, 240, 138, 0.32)"
+        particleColor="#FEF3C7"
+        vignette={0.46}
+      />
+
       <StatBadge
         text="Las imaginas y las creas"
         tone="green"
@@ -137,6 +142,7 @@ export const Scene6Close: React.FC = () => {
         delay={0}
         fontSize={46}
       />
-    </div>
+      </div>
+    </CamilaScope>
   );
 };
