@@ -84,14 +84,24 @@ def detect_speech_chunks(
     return chunks
 
 
+def resolve_voice_config(video_id: str) -> pathlib.Path:
+    for folder in ("videos", "whatif"):
+        candidate = ROOT / "src" / folder / video_id / "voice.json"
+        if candidate.exists():
+            return candidate
+    raise SystemExit(
+        f"No existe voice.json para {video_id} ni en src/videos/ ni en src/whatif/"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Analiza tiempos de voz para Remotion.")
-    parser.add_argument("--video", required=True, help="Nombre de carpeta bajo src/videos/")
+    parser.add_argument("--video", required=True, help="Nombre de carpeta bajo src/videos/ o src/whatif/")
     parser.add_argument("--model", default="small", help="Modelo faster-whisper (default: small)")
     parser.add_argument("--out", help="Ruta opcional para guardar el JSON completo")
     args = parser.parse_args()
 
-    cfg_path = ROOT / "src" / "videos" / args.video / "voice.json"
+    cfg_path = resolve_voice_config(args.video)
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     wav_path = ROOT / cfg.get("audioFile", f"public/audio/{args.video}.wav")
     if not wav_path.exists():

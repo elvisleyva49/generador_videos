@@ -20,12 +20,18 @@ import {
   TOTAL_FRAMES as SNEEZE_TOTAL_FRAMES,
 } from './videos/AguantarEstornudo/timeline';
 import {AguantarEstornudo} from './videos/AguantarEstornudo/AguantarEstornudo';
+import {
+  FPS as CARTER_FPS,
+  TOTAL_FRAMES as CARTER_TOTAL_FRAMES,
+} from './whatif/CapitanaCarter/timeline';
+import {CapitanaCarter} from './whatif/CapitanaCarter/CapitanaCarter';
 import {FPS, TOTAL_FRAMES} from './videos/VideoViralBase/timeline';
 import {VideoViralBase} from './videos/VideoViralBase/VideoViralBase';
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <Folder name="Videos">
+    <>
+      <Folder name="Videos">
       <Composition
         id="VideoPrueba"
         component={VideoViralBase}
@@ -82,5 +88,19 @@ export const RemotionRoot: React.FC = () => {
         }
       />
     </Folder>
+    <Folder name="WhatIf">
+      <Composition
+        id="CapitanaCarter"
+        component={CapitanaCarter}
+        durationInFrames={CARTER_TOTAL_FRAMES}
+        fps={CARTER_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={() =>
+          getAudioDurationMetadata('audio/CapitanaCarter.wav', CARTER_FPS)
+        }
+      />
+    </Folder>
+  </>
   );
 };

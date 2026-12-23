@@ -1,0 +1,32 @@
+{
+  "id": "CapitanaCarter",
+  "audioFile": "public/audio/CapitanaCarter.wav",
+  "voice": "Charon",
+  "style": "Deep, calm, authoritative Latin-American Spanish narrator voice, neutral Mexican accent, mysterious cosmic observer tone like an epic comic anthology, crisp articulation and deliberate cinematic pauses between scenes.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "En mil novecientos cuarenta y tres, la agente Peggy Carter presenciaba la prueba secreta que crearía al primer supersoldado. En nuestra realidad subió a la cabina de observación, pero aquí prefirió quedarse abajo, justo al lado de Steve."
+    },
+    {
+      "id": "sabotage",
+      "text": "Entre los testigos de arriba se ocultaba un espía enemigo. Al ver a Peggy abajo, temió ser descubierto antes de tiempo y detonó el laboratorio. La explosión sacudió el recinto y un disparo hirió a Steve antes de entrar a la cápsula."
+    },
+    {
+      "id": "decision",
+      "text": "Con el reactor perdiendo energía y los guardias desbordados, no había otro candidato posible. Decidida a salvar el proyecto, Peggy corrió hacia la cámara abierta y ordenó a Howard activar los controles. Las compuertas se cerraron y la luz azul transformó su cuerpo."
+    },
+    {
+      "id": "debut",
+      "text": "Emergió con fuerza sobrehumana, pero el mando militar le prohibió ir al combate y la relegó a una oficina. Cuando interceptaron la ruta de un cubo de energía capaz de decidir la guerra, Howard le entregó en secreto un traje táctico y un escudo circular de metal."
+    },
+    {
+      "id": "convoy",
+      "text": "Esa noche, bajo la lluvia del bosque, el convoy blindado avanzaba con el cubo oculto a toda velocidad. De entre los árboles, ella saltó frente a los faros, clavó el escudo en el capó y detuvo el camión en seco para recuperar esa energía."
+    },
+    {
+      "id": "epilogue",
+      "text": "Con ese cubo en manos aliadas, Howard construyó una enorme armadura de hierro para que Steve volviera a luchar a su lado. Así, un solo paso distinto convirtió a Peggy en la primera heroína de un universo nuevo."
+    }
+  ]
+}

@@ -14,7 +14,6 @@ import base64
 import json
 import os
 import pathlib
-import re
 import struct
 import wave
 from io import BytesIO
@@ -33,19 +32,50 @@ FPS = 60
 SAMPLES_PER_FRAME = SAMPLE_RATE // FPS  # 400
 
 
-def load_api_key() -> str:
-    key = os.environ.get("GEMINI_API_KEY")
-    if key:
-        return key.strip()
+def load_api_keys() -> list[str]:
+    """Carga clave principal y respaldos (GEMINI_API_KEY, _2.._4 o GEMINI_API_KEYS)."""
+    env_vars: dict[str, str] = {}
     env_path = ROOT / ".env"
-    if not env_path.exists():
-        raise SystemExit("Falta GEMINI_API_KEY (variable de entorno o .env)")
-    match = re.search(
-        r"^GEMINI_API_KEY=(.+)$", env_path.read_text(encoding="utf-8"), re.M
+    if env_path.exists():
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            env_vars[k.strip()] = v.strip().strip('"').strip("'")
+
+    def get_val(name: str) -> str:
+        return (os.environ.get(name) or env_vars.get(name) or "").strip()
+
+    keys: list[str] = []
+    for name in (
+        "GEMINI_API_KEY",
+        "GEMINI_API_KEY_2",
+        "GEMINI_API_KEY_3",
+        "GEMINI_API_KEY_4",
+    ):
+        val = get_val(name)
+        if val and val not in keys:
+            keys.append(val)
+
+    extra = get_val("GEMINI_API_KEYS")
+    if extra:
+        for item in extra.split(","):
+            cleaned = item.strip()
+            if cleaned and cleaned not in keys:
+                keys.append(cleaned)
+
+    if not keys:
+        raise SystemExit("Falta GEMINI_API_KEY (o GEMINI_API_KEY_2..4) en .env")
+    return keys
+
+
+def is_quota_error(exc: Exception) -> bool:
+    msg = str(exc).upper()
+    return any(
+        token in msg
+        for token in ("429", "RESOURCE_EXHAUSTED", "QUOTA", "RATE_LIMIT", "EXHAUSTED")
     )
-    if not match:
-        raise SystemExit("Falta GEMINI_API_KEY en .env")
-    return match.group(1).strip()
 
 
 def extract_pcm(wav_bytes: bytes) -> bytes:
@@ -90,16 +120,30 @@ def build_wav(pcm: bytes, pad_to_frames: bool = True) -> bytes:
     return out.getvalue()
 
 
+def resolve_voice_config(video_id: str) -> pathlib.Path:
+    for folder in ("videos", "whatif"):
+        candidate = ROOT / "src" / folder / video_id / "voice.json"
+        if candidate.exists():
+            return candidate
+    raise SystemExit(
+        f"No existe voice.json para {video_id} ni en src/videos/ ni en src/whatif/"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Genera voz.wav para un proyecto Remotion.")
-    parser.add_argument("--video", required=True, help="Nombre de carpeta bajo src/videos/")
+    parser.add_argument("--video", required=True, help="Nombre de carpeta bajo src/videos/ o src/whatif/")
     parser.add_argument("--style", help="Sobrescribe el estilo definido en voice.json")
     parser.add_argument("--voice", help="Sobrescribe la voz definida en voice.json")
+    parser.add_argument(
+        "--key",
+        type=int,
+        default=1,
+        help="Número de clave inicial (1..N) antes de rotar respaldos",
+    )
     args = parser.parse_args()
 
-    config_path = ROOT / "src" / "videos" / args.video / "voice.json"
-    if not config_path.exists():
-        raise SystemExit(f"No existe {config_path}")
+    config_path = resolve_voice_config(args.video)
 
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     scenes = cfg["scenes"]
@@ -109,27 +153,50 @@ def main() -> None:
     out_path = ROOT / cfg.get("audioFile", f"public/audio/{args.video}.wav")
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    client = genai.Client(
-        api_key=load_api_key(),
-        http_options={"api_version": "v1beta"},
-    )
-    interaction = client.interactions.create(
-        model=MODEL,
-        input=[
-            {
-                "type": "user_input",
-                "content": [
+    keys = load_api_keys()
+    start_idx = max(0, (args.key - 1) % len(keys))
+    ordered_slots = [((start_idx + i) % len(keys)) for i in range(len(keys))]
+
+    interaction = None
+    used_slot = 1
+    last_err: Exception | None = None
+    for slot in ordered_slots:
+        client = genai.Client(
+            api_key=keys[slot],
+            http_options={"api_version": "v1beta"},
+        )
+        try:
+            interaction = client.interactions.create(
+                model=MODEL,
+                input=[
                     {
-                        "type": "text",
-                        "text": script,
-                        "annotations": [{"type": "speech_metadata", "style": style}],
+                        "type": "user_input",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": script,
+                                "annotations": [{"type": "speech_metadata", "style": style}],
+                            }
+                        ],
                     }
                 ],
-            }
-        ],
-        response_format={"type": "audio"},
-        generation_config={"speech_config": [{"voice": voice}]},
-    )
+                response_format={"type": "audio"},
+                generation_config={"speech_config": [{"voice": voice}]},
+            )
+            used_slot = slot + 1
+            break
+        except Exception as exc:
+            last_err = exc
+            if is_quota_error(exc) and slot != ordered_slots[-1]:
+                print(
+                    f"Cuota/límite alcanzado en clave #{slot + 1}; cambiando a respaldo..."
+                )
+                continue
+            raise
+
+    if interaction is None:
+        raise RuntimeError(f"No se pudo generar el audio: {last_err}")
+
     raw = base64.b64decode(interaction.output_audio.data)
     wav = build_wav(extract_pcm(raw))
     out_path.write_bytes(wav)
@@ -138,7 +205,7 @@ def main() -> None:
     samples = data_bytes // 2
     seconds = samples / SAMPLE_RATE
     print(
-        f"Audio guardado en {out_path} | voz={voice} | "
+        f"Audio guardado en {out_path} | voz={voice} | clave=#{used_slot} | "
         f"{seconds:.3f} s | {samples // SAMPLES_PER_FRAME} frames a {FPS} fps"
     )
 
