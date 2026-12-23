@@ -1,5 +1,6 @@
 import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
 import {KineticCaptions} from '../../shared/KineticCaptions';
+import {WhatIfAudioProps, WhatIfBgm} from '../shared/WhatIfBgm';
 import {CAPTION_CUES} from './captions';
 import {SCENE_CUTS, SCENE_DURATIONS} from './timeline';
 import {Scene1Hook} from './scenes/Scene1Hook';
@@ -9,7 +10,10 @@ import {Scene4Debut} from './scenes/Scene4Debut';
 import {Scene5Convoy} from './scenes/Scene5Convoy';
 import {Scene6Epilogue} from './scenes/Scene6Epilogue';
 
-export const CapitanaCarter: React.FC = () => {
+export const CapitanaCarter: React.FC<WhatIfAudioProps> = ({
+  includeMusic = true,
+  musicVolume = 0.09,
+}) => {
   return (
     <AbsoluteFill
       style={{
@@ -18,6 +22,7 @@ export const CapitanaCarter: React.FC = () => {
       }}
     >
       <Audio src={staticFile('audio/CapitanaCarter.wav')} />
+      <WhatIfBgm enabled={includeMusic} baseVolume={musicVolume} />
 
       <Sequence
         name="01 · Divergencia (1943)"

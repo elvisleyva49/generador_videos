@@ -22,24 +22,25 @@ export const Scene5Convoy: React.FC = () => {
   const frame = useCurrentFrame();
   const gid = `cc5-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-  // 3 rapid action cuts under forest rain synced to narration (local 0..1056):
-  // Cut 0 (0..445): "Esa noche, bajo la lluvia del bosque, el convoy blindado avanzaba con el cubo oculto a toda velocidad."
+  // 3 rapid action cuts under forest rain synced to narration (local 0..1030):
+  // Cut 0 (0..465): "Esa noche, bajo la lluvia del bosque, el convoy blindado avanzaba con el cubo oculto a toda velocidad."
   //   -> Wide rain-soaked forest highway: armored convoy truck roaring fast with glowing cyan Energy Cube visible in bay!
-  // Cut 1 (445..645): "De entre los árboles, ella saltó frente a los faros,"
+  // Cut 1 (465..655): "De entre los árboles, ella saltó frente a los faros,"
   //   -> Dramatic low-angle mid-air leap from pine canopy straight into blinding twin headlight beams!
-  // Cut 2 (645..1056): "clavó el escudo en el capó y detuvo el camión en seco para recuperar esa energía."
+  // Cut 2 (655..1030): "clavó el escudo en el capó y detuvo el camión en seco para recuperar esa energía."
   //   -> Explosive cel-shaded comic starburst impact: boots anchored on wet asphalt, clean shield crushing truck hood & stopping convoy dead!
-  const cut = frame >= 645 ? 2 : frame >= 445 ? 1 : 0;
+  const cut = frame >= 655 ? 2 : frame >= 465 ? 1 : 0;
 
-  const truckAdvance = interpolate(frame, [0, 445], [880, 180], {
+  const truckAdvance = interpolate(frame, [0, 465], [900, 145], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const leapProgress = clamp01((frame - 445) / 170);
-  const impactBeat = clamp01((frame - 650) / 38);
+  const leapProgress = clamp01((frame - 465) / 175);
+  const impactBeat = clamp01((frame - 660) / 40);
+  const recoverLean = clamp01((frame - 825) / 90);
   const impactShake =
-    cut === 2 && frame < 790
-      ? Math.sin(frame * 3.3) * (1 - clamp01((frame - 680) / 110)) * 16
+    cut === 2 && frame < 785
+      ? Math.sin(frame * 3.3) * (1 - clamp01((frame - 680) / 105)) * 16
       : 0;
   const zoom = interpolate(frame, [0, SCENE_DURATION], [1.01, 1.05], {
     extrapolateLeft: 'clamp',
@@ -196,16 +197,16 @@ export const Scene5Convoy: React.FC = () => {
                 ))}
               </g>
 
-              {/* Captain Peggy anchored boots-first into wet asphalt slamming clean shield against hood! */}
+              {/* Captain Peggy anchored boots-first into wet asphalt slamming clean shield against hood, then turning toward recovered cube */}
               <ellipse cx="315" cy="1445" rx="140" ry="22" fill="#020617" opacity="0.65" />
-              <g transform="translate(155 668) scale(1.08)">
-                <ComicPeggyLegs heroSuit stride={24} />
+              <g transform={`translate(${155 + recoverLean * 12} ${668 + recoverLean * 10}) scale(1.08)`}>
+                <ComicPeggyLegs heroSuit stride={24 - recoverLean * 10} />
                 <ComicPeggyTorso heroSuit rimColor="#FEF08A" />
-                <ComicArm variant="navy" d="M 46 234 L 18 330 L 42 426" />
-                <ComicHand cx={42} cy={430} gloved />
+                <ComicArm variant="navy" d={`M 46 234 L 18 330 L ${42 + recoverLean * 28} ${426 - recoverLean * 30}`} />
+                <ComicHand cx={42 + recoverLean * 28} cy={430 - recoverLean * 30} gloved />
                 <ComicArm variant="navy" d="M 254 234 L 315 285 L 330 330" />
                 <ComicShield cx={322} cy={340} r={100} />
-                <ComicPeggyHead mood="fierce" rimColor="#FEF08A" gazeX={4} />
+                <ComicPeggyHead mood="fierce" rimColor="#FEF08A" gazeX={4} headTilt={recoverLean * 4} />
               </g>
 
               {/* Comic starburst right where shield strikes the truck hood */}
@@ -217,7 +218,7 @@ export const Scene5Convoy: React.FC = () => {
                 strokeWidth="4.5"
                 opacity={frame < 840 ? 0.92 : 0.35}
               />
-              {frame >= 815 && <EnergyCube x={395} y={1315} size={58} />}
+              {frame >= 825 && <EnergyCube x={395} y={1315 - recoverLean * 18} size={58} />}
 
               <g stroke="#BAE6FD" strokeWidth="3" strokeOpacity="0.45" strokeLinecap="round">
                 {rainDrops.map((d, i) => (

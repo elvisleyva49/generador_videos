@@ -23,14 +23,17 @@ export const Scene4Debut: React.FC = () => {
   const frame = useCurrentFrame();
   const gid = `cc4-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-  // 4 fast dramatic transitions across local 0..1085:
-  // Cut 0 (0..180): "Emergió con fuerza sobrehumana," -> Heroic low-angle emergence from steamy capsule
-  // Cut 1 (180..455): "pero el mando militar le prohibió ir al combate y la relegó a una oficina." -> Heated briefing clash
-  // Cut 2 (455..760): "Cuando interceptaron la ruta de un cubo de energía capaz de decidir la guerra," -> Desk dossier & glowing cube route
-  // Cut 3 (760..1085): "Howard le entregó en secreto un traje táctico y un escudo circular de metal." -> Hangar secret handover
-  const cut = frame >= 760 ? 3 : frame >= 455 ? 2 : frame >= 180 ? 1 : 0;
-  const fistSlam = clamp01((frame - 220) / 45);
-  const shieldLift = clamp01((frame - 835) / 110);
+  // 4 fast dramatic transitions across local 0..1165:
+  // Cut 0 (0..155): "Emergió con fuerza sobrehumana," -> Heroic low-angle emergence from steamy capsule
+  // Cut 1 (155..490): "pero el mando militar le prohibió ir al combate y la relegó a una oficina." -> Heated briefing clash
+  // Cut 2 (490..810): "Cuando interceptaron la ruta de un cubo de energía capaz de decidir la guerra," -> Desk dossier & glowing cube route
+  // Cut 3 (810..1165): "Howard le entregó en secreto un traje táctico y un escudo circular de metal." -> Hangar secret handover
+  const cut = frame >= 810 ? 3 : frame >= 490 ? 2 : frame >= 155 ? 1 : 0;
+  const stepOut = clamp01(frame / 110);
+  const fistSlam = clamp01((frame - 195) / 45);
+  const peggyDefiance = clamp01((frame - 280) / 110);
+  const leanIn = clamp01((frame - 490) / 145);
+  const shieldLift = clamp01((frame - 860) / 125);
   const zoom = interpolate(frame, [0, SCENE_DURATION], [1, 1.05], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -57,8 +60,8 @@ export const Scene4Debut: React.FC = () => {
               <circle cx="540" cy="1120" r="270" fill={`url(#${gid}-steam)`} />
 
               <ellipse cx="540" cy="1448" rx="140" ry="20" fill="#020617" opacity="0.6" />
-              <g transform="translate(378 645) scale(1.09)">
-                <ComicPeggyLegs heroSuit />
+              <g transform={`translate(378 ${665 - stepOut * 20}) scale(${1.05 + stepOut * 0.05})`}>
+                <ComicPeggyLegs heroSuit stride={(1 - stepOut) * 16} />
                 <ComicPeggyTorso heroSuit />
                 <ComicArm variant="navy" d="M 46 234 L 22 330 L 42 426" />
                 <ComicArm variant="navy" d="M 254 234 L 278 330 L 258 426" />
@@ -102,12 +105,12 @@ export const Scene4Debut: React.FC = () => {
                 <ComicHand cx={275} cy={395 + fistSlam * 60} />
               </g>
 
-              {/* Peggy on right clenching fists frustrated behind table */}
-              <g transform="translate(615 720)">
+              {/* Peggy on right reacting & clenching fists behind table */}
+              <g transform={`translate(${615 - peggyDefiance * 12} 720)`}>
                 <ComicPeggyTorso />
-                <ComicArm variant="ssr" d="M 56 238 L 30 345 L 42 495" />
+                <ComicArm variant="ssr" d={`M 56 238 L 28 345 L ${42 - peggyDefiance * 10} ${495 - peggyDefiance * 45}`} />
                 <ComicArm variant="ssr" d="M 244 238 L 270 345 L 258 495" />
-                <ComicPeggyHead mood="fierce" rimColor="#F59E0B" gazeX={-4} />
+                <ComicPeggyHead mood="fierce" rimColor="#F59E0B" gazeX={-4} headTilt={-peggyDefiance * 4} />
               </g>
 
               {/* Solid foreground oak briefing table occluding both at waist cleanly */}
@@ -138,11 +141,11 @@ export const Scene4Debut: React.FC = () => {
               </g>
 
               {/* Peggy leaning intently over secret route dossier */}
-              <g transform="translate(385 690) scale(1.06)">
+              <g transform={`translate(385 ${700 - leanIn * 14}) scale(${1.04 + leanIn * 0.04})`}>
                 <ComicPeggyTorso />
-                <ComicArm variant="ssr" d="M 56 238 L 30 355 L 75 445" />
-                <ComicArm variant="ssr" d="M 244 238 L 270 355 L 225 445" />
-                <ComicPeggyHead mood="focused" rimColor="#38BDF8" headTilt={6} />
+                <ComicArm variant="ssr" d={`M 56 238 L 30 355 L ${75 + leanIn * 15} ${445 + leanIn * 12}`} />
+                <ComicArm variant="ssr" d={`M 244 238 L 270 355 L ${225 - leanIn * 12} ${445 + leanIn * 12}`} />
+                <ComicPeggyHead mood="focused" rimColor="#38BDF8" headTilt={3 + leanIn * 5} />
               </g>
 
               {/* Foreground office desk occluding waist + Glowing Energy Cube intel dossier on top */}

@@ -21,22 +21,23 @@ export const Scene3Decision: React.FC = () => {
   const frame = useCurrentFrame();
   const gid = `cc3-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-  // 3 cuts synced to narration (local 0..1182):
-  // Cut 0 (0..495): "Con el reactor perdiendo energía y los guardias desbordados, no había otro candidato posible."
+  // 3 cuts synced to narration (local 0..1175):
+  // Cut 0 (0..430): "Con el reactor perdiendo energía y los guardias desbordados, no había otro candidato posible."
   //   -> Dramatic dial gauge dropping to red zero + close-up Peggy locking eyes on open capsule!
-  // Cut 1 (495..860): "Decidida a salvar el proyecto, Peggy corrió hacia la cámara abierta y ordenó a Howard activar los controles."
-  //   -> Dynamic sprint inside lab while Howard pulls heavy steel lever!
-  // Cut 2 (860..1182): "Las compuertas se cerraron y la luz azul transformó su cuerpo."
+  // Cut 1 (430..790): "Decidida a salvar el proyecto, Peggy corrió hacia la cámara abierta y ordenó a Howard activar los controles."
+  //   -> Dynamic sprint inside lab, ordering Howard while he pulls heavy steel lever!
+  // Cut 2 (790..1175): "Las compuertas se cerraron y la luz azul transformó su cuerpo."
   //   -> Tight chamber viewport: steel doors slam shut & electric sapphire Vita-Ray surges transform her silhouette!
-  const cut = frame >= 860 ? 2 : frame >= 495 ? 1 : 0;
-  const needleDrop = interpolate(clamp01(frame / 360), [0, 1], [-2.0, 0.7]);
-  const runProgress = clamp01((frame - 495) / 230);
+  const cut = frame >= 790 ? 2 : frame >= 430 ? 1 : 0;
+  const needleDrop = interpolate(clamp01(frame / 310), [0, 1], [-2.0, 0.72]);
+  const resolveShift = clamp01((frame - 180) / 140);
+  const runProgress = clamp01((frame - 430) / 220);
   const runX = interpolate(runProgress, [0, 1], [-195, 75]);
-  const stride = Math.sin(frame * 0.42) * 30 * (1 - clamp01((frame - 710) / 40));
-  const leverPull = clamp01((frame - 650) / 85);
+  const stride = Math.sin(frame * 0.42) * 30 * (1 - clamp01((frame - 640) / 40));
+  const leverPull = clamp01((frame - 615) / 85);
 
-  const doorClose = clamp01((frame - 865) / 80);
-  const surge = clamp01((frame - 945) / 145);
+  const doorClose = clamp01((frame - 795) / 80);
+  const surge = clamp01((frame - 885) / 175);
   const pulse = 0.5 + 0.5 * Math.sin(frame * 0.25);
   const zoom = interpolate(frame, [0, SCENE_DURATION], [1, 1.05], {
     extrapolateLeft: 'clamp',
@@ -78,12 +79,17 @@ export const Scene3Decision: React.FC = () => {
                 <circle cx="170" cy="210" r="14" fill="#F8FAFC" stroke={INK} strokeWidth="4" />
               </g>
 
-              {/* Dramatic medium close-up of Peggy locking onto capsule behind steel console */}
-              <g transform="translate(465 655) scale(1.42)">
+              {/* Dramatic medium close-up of Peggy glancing from gauge to capsule */}
+              <g transform={`translate(${475 - resolveShift * 18} ${655 + Math.sin(frame * 0.14) * 3}) scale(1.42)`}>
                 <ComicPeggyTorso rimColor="#F87171" />
-                <ComicArm variant="ssr" d="M 56 238 L 28 455" />
+                <ComicArm variant="ssr" d={`M 56 238 L ${32 - resolveShift * 8} 340 L ${28 + resolveShift * 14} 455`} />
                 <ComicArm variant="ssr" d="M 244 238 L 265 455" />
-                <ComicPeggyHead mood="fierce" rimColor="#F87171" gazeX={-4} />
+                <ComicPeggyHead
+                  mood="fierce"
+                  rimColor="#F87171"
+                  gazeX={-4 + resolveShift * 7}
+                  headTilt={-3 + resolveShift * 6}
+                />
               </g>
 
               {/* Steel floor / foreground console bezel occluding lower frame cleanly */}

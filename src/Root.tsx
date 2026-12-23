@@ -96,6 +96,7 @@ export const RemotionRoot: React.FC = () => {
         fps={CARTER_FPS}
         width={1080}
         height={1920}
+        defaultProps={{includeMusic: true, musicVolume: 0.09}}
         calculateMetadata={() =>
           getAudioDurationMetadata('audio/CapitanaCarter.wav', CARTER_FPS)
         }

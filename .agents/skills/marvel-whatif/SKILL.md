@@ -22,10 +22,10 @@ Flujo **completamente independiente** de `viral-video-factory` para producir esc
    - **Continuidad narrativa y contexto causal entre escenas:** toda transición entre escenas debe quedar justificada en la narración (**quién actúa, qué motiva su decisión y por qué la escena siguiente ocurre como consecuencia de la anterior**). Prohibido introducir de golpe un personaje, amenaza o escenario nuevo sin haber establecido brevemente su origen o vínculo narrativo.
    - Si algún detalle canónico requiere confirmación antes de redactar, verificarlo primero mediante búsqueda documental o con el usuario para mantener fidelidad estricta con la historia elegida.
 2. **Estructura dramática cinematográfica (cero tono didáctico):**
-   - **Apertura en frame `0`:** escena viva desde el primer fotograma + planteamiento claro de la línea original vs el punto de quiebre temporal (con el subtítulo de apertura centrado en 3 líneas).
+   - **Apertura en frame `0` (pregunta directa + contexto):** abrir siempre desde el primer fotograma con una pregunta directa del tipo *«¿Qué pasaría si…?»* enfocada en el giro concreto del episodio (centrada en 3 líneas), enlazando inmediatamente con el contexto causal de la historia.
    - **Desarrollo escénico (`3–4` escenas):** progresión continua de causa y efecto, despliegue de habilidades y consecuencias visuales sin saltos bruscos ni huecos argumentales.
-   - **Desenlace narrativo:** remate dramático o epílogo conectado al arco mostrado (**prohibido** usar cierres explicativos, moralejas educativas o llamadas a la acción).
-3. **Voz estándar (`Charon` narrativo):** usar `model="gemini-3.8-flash-tts"`, `VOICE = "Charon"` con estilo narrativo grave, pausado y enigmático de observador cinematográfico definido en `voice.json`, manteniendo `<long pause>` entre escenas.
+   - **Cierre estilo Observador Cósmico:** concluir con una reflexión solemne propia de un observador del multiverso sobre cómo una sola decisión reescribió el destino de ese mundo, acompañada visualmente de una apertura hacia un plano cósmico/estelar (**prohibido** usar cierres educativos o llamadas a la acción).
+3. **Voz estándar (`Charon` narrativo) y cama musical CC0 opcional:** usar `model="gemini-3.8-flash-tts"`, `VOICE = "Charon"` con estilo narrativo grave, pausado y enigmático de observador cinematográfico definido en `voice.json`, manteniendo `<long pause>` entre escenas. Como fondo estándar libre de derechos en todas las plataformas (FB/TikTok/YT), reutilizar `public/audio/whatif_bgm.mp3` mediante `WhatIfBgm` (`src/whatif/shared/WhatIfBgm.tsx`) y exponer `defaultProps={{includeMusic: true, musicVolume: 0.09}}` en `src/Root.tsx` para poder activar o desactivar la música al instante.
 
 ## Reglas visuales y técnicas
 
@@ -40,8 +40,8 @@ Flujo **completamente independiente** de `viral-video-factory` para producir esc
    - **Integridad estructural y soporte físico real:** cada objeto o elemento natural del escenario debe dibujarse completo con todas sus partes estructurales para ser inequívocamente reconocible (sin reducirlo a figuras geométricas sueltas) y descansar sobre su soporte o base física real, nunca flotando en el vacío.
 7. **Coherencia causal y cero estética de diapositiva:**
    - Prohibido sustituir acción visual por tarjetas o listados de texto. Toda acción, energía, combate o desplazamiento debe obedecer causalmente a la lógica de la situación narrada.
-8. **Personajes en acción continua, reacciones vivas e integridad anatómica:**
-   - Variar poses, expresiones, planos y desplazamientos de forma continua sincronizados con cada frase; los personajes deben accionar y reaccionar físicamente en todo momento, nunca permanecer inmóviles o en loops repetitivos.
+8. **Personajes en acción continua, ritmo sin planos congelados e integridad anatómica:**
+   - **Ritmo visual continuo (máximo `3–4 s` por beat visual):** nunca mantener un mismo plano con personajes inmóviles durante varios segundos seguidos; si un fragmento narrado se prolonga, dividirlo mediante desplazamiento real, gestos, interacción con el entorno o un nuevo corte de cámara y encuadre sincronizado con cada frase.
    - Diferenciar completamente su acabado del estilo redondeado explicativo mediante poses de acción marcadas, escorzos y sombreado duro de cómic cinematográfico.
    - En planos abiertos, todo personaje debe incluir cuerpo completo con extremidades inferiores y calzado apoyados sobre el suelo real; los encuadres parciales solo son válidos cuando un elemento físico en primer plano ocluye naturalmente la parte inferior.
 9. **IDs SVG únicos por instancia (`useId()`):** todo `<linearGradient>`, `<radialGradient>`, `<filter>` o `<pattern>` referenciado con `url(#...)` debe generar `id` único por instancia con `useId()`, evitando colisiones al cambiar de escena o previsualizar fotogramas en Remotion Studio.
@@ -52,5 +52,5 @@ Flujo **completamente independiente** de `viral-video-factory` para producir esc
 1. **Selección de arco real con contexto → Guion + `voice.json`:** definir arco canónico con continuidad causal completa (`90–130 s` recomendados o lo necesario) y guardar `src/whatif/<EpisodioId>/voice.json` con `"voice": "Charon"`, `"style"` narrativo grave/cinematográfico y `"audioFile": "public/audio/<EpisodioId>.wav"`.
 2. **Generar audio:** `python scripts/generar_voz.py --video <EpisodioId>`.
 3. **Extraer tiempos reales:** `python scripts/alinear_tiempos.py --video <EpisodioId>` para fijar `timeline.ts` y `captions.ts` (`wordFrames`).
-4. **Construir personajes, efectos y escenas por beats:** crear componentes propios en `src/whatif/<EpisodioId>/` aplicando uniformes sin emblemas, acabado volumétrico e IDs únicos, y registrar `<Composition>` bajo `<Folder name="WhatIf">` en `src/Root.tsx`.
+4. **Construir personajes, efectos y escenas por beats:** crear componentes propios en `src/whatif/<EpisodioId>/` aplicando uniformes sin emblemas, acabado volumétrico e IDs únicos, conectar `<WhatIfBgm enabled={includeMusic} baseVolume={musicVolume} />` y registrar `<Composition>` con `defaultProps={{includeMusic: true, musicVolume: 0.09}}` bajo `<Folder name="WhatIf">` en `src/Root.tsx`.
 5. **Verificar:** ejecutar `npm run lint`, `npx remotion compositions` y revisar fotogramas clave de cada escena.
