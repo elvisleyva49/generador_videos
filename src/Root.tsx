@@ -25,6 +25,11 @@ import {
   TOTAL_FRAMES as CARTER_TOTAL_FRAMES,
 } from './whatif/CapitanaCarter/timeline';
 import {CapitanaCarter} from './whatif/CapitanaCarter/CapitanaCarter';
+import {
+  FPS as TCHALLA_FPS,
+  TOTAL_FRAMES as TCHALLA_TOTAL_FRAMES,
+} from './whatif/TChallaStarLord/timeline';
+import {TChallaStarLord} from './whatif/TChallaStarLord/TChallaStarLord';
 import {FPS, TOTAL_FRAMES} from './videos/VideoViralBase/timeline';
 import {VideoViralBase} from './videos/VideoViralBase/VideoViralBase';
 
@@ -99,6 +104,17 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{includeMusic: true, musicVolume: 0.09}}
         calculateMetadata={() =>
           getAudioDurationMetadata('audio/CapitanaCarter.wav', CARTER_FPS)
+        }
+      />
+      <Composition
+        id="TChallaStarLord"
+        component={TChallaStarLord}
+        durationInFrames={TCHALLA_TOTAL_FRAMES}
+        fps={TCHALLA_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={() =>
+          getAudioDurationMetadata('audio/TChallaStarLord.wav', TCHALLA_FPS)
         }
       />
     </Folder>

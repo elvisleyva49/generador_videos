@@ -1,0 +1,33 @@
+{
+  "id": "TChallaStarLord",
+  "audioFile": "public/audio/TChallaStarLord.wav",
+  "voice": "Charon",
+  "pauseTag": "",
+  "style": "Natural, steady, clear Latin-American Spanish narrator voice, neutral Mexican accent, grounded cinematic storytelling at a comfortable unhurried pace, crisp diction without rushing or theatrical exaggeration.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "¿Qué pasaría si T'Challa hubiera sido raptado de niño y se convirtiera en Star-Lord? En mil novecientos ochenta y ocho, los Devastadores llegaron a la Tierra buscando al hijo de un ser celestial. Pero sus radares confundieron la señal energética del vibranio en Wakanda y abdujeron por error al joven príncipe T'Challa."
+    },
+    {
+      "id": "galaxy",
+      "text": "Lejos de volverse un mercenario egoísta, T'Challa transformó a Yondu y a toda su tripulación en una leyenda galáctica que robaba a tiranos para rescatar mundos enteros. Su forma de dialogar fue tan poderosa que incluso logró convencer al mismísimo Thanos de abandonar su plan de exterminio para siempre."
+    },
+    {
+      "id": "heist",
+      "text": "Pero sin Thanos dominando el bajo mundo, Taneleer Tivan, el Coleccionista, se convirtió en el señor criminal más temido del universo. Para frenarlo, T'Challa y Nebula se infiltraron en su fortaleza blindada con un objetivo claro: robar las Ascuas del Génesis, un polvo cósmico capaz de sanar planetas agonizantes."
+    },
+    {
+      "id": "betrayal",
+      "text": "Mientras escapaba por la enorme bóveda de trofeos, T'Challa encontró una nave real wakandiana intacta y descubrió la verdad: su gente jamás dejó de buscarlo, y Yondu se lo había ocultado por años. Sin tiempo para dudas, esquivó las armas acorazadas del Coleccionista, encendió sus propulsores y aseguró las ascuas dentro de su nave."
+    },
+    {
+      "id": "homecoming",
+      "text": "Al confrontar a Yondu cara a cara en el puente de mando, T'Challa entendió sus miedos, lo perdonó y fijó rumbo de regreso a la Tierra. Finalmente aterrizó frente al palacio real de Wakanda, donde el rey T'Chaka y toda su familia pudieron abrazarlo tras décadas de espera."
+    },
+    {
+      "id": "epilogue",
+      "text": "Así, un príncipe arrancado de su hogar terminó iluminando las estrellas, porque en este vasto multiverso, basta la nobleza de un solo corazón para cambiar el destino de toda una galaxia."
+    }
+  ]
+}
